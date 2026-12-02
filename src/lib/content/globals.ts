@@ -141,11 +141,12 @@ export const NavigationGlobal = z.object({
   // `mobileOnly` links are listed in the mobile menu but not the desktop bar.
   links: z
     .array(Link.extend({ mobileOnly: z.boolean().default(false) }))
-    .max(7)
+    .max(8)
     .default([
       { label: 'Home', href: '/', mobileOnly: false },
       { label: 'Services', href: '/services', mobileOnly: false },
       { label: 'Our Work', href: '/our-work', mobileOnly: false },
+      { label: 'Gallery', href: '/gallery', mobileOnly: false },
       { label: 'Insurance', href: '/insurance', mobileOnly: false },
       { label: 'Contact', href: '/contact', mobileOnly: false },
       { label: 'About', href: '/about', mobileOnly: true },

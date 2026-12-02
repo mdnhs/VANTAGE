@@ -69,6 +69,12 @@ export const API_ROUTES = {
     updateStatus: (id: string) => `/testimonials/${id}/status`,
     reorder: '/testimonials/reorder',
   },
+  gallery: {
+    list: '/gallery',
+    add: '/gallery',
+    reorder: '/gallery/reorder',
+    remove: (id: string) => `/gallery/${id}`,
+  },
   partnerLogos: {
     public: '/partner-logos',
     adminList: '/partner-logos/admin/list',

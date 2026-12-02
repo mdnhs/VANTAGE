@@ -13,6 +13,7 @@ import { PUBLIC_PAGE_LIST, seoFixHref, type PublicPageId } from '@/lib/seo/publi
 import { documentTitle } from '@/lib/seo/title';
 import { db as defaultDb, type DbLike } from '@/server/db';
 import {
+  galleryItems,
   homepageCatalogs,
   media,
   partnerLogos,
@@ -52,42 +53,47 @@ export async function pageMediaIds(
   dbLike: DbLike = defaultDb,
   docs?: Partial<Record<PublicPageId, unknown>>,
 ): Promise<Record<PublicPageId, string[]>> {
-  const [pageDocs, catalogs, logos, featuredTestimonials, publishedProjects, gallery, serviceRows] = await Promise.all([
-    Promise.all(
-      PUBLIC_PAGE_LIST.map(
-        async (p) =>
-          [p.id, docs ? (docs[p.id] ?? null) : p.pageKey ? (await readValue(dbLike, p.pageKey)).value : null] as const,
+  const [pageDocs, catalogs, logos, featuredTestimonials, publishedProjects, gallery, wall, serviceRows] =
+    await Promise.all([
+      Promise.all(
+        PUBLIC_PAGE_LIST.map(
+          async (p) =>
+            [
+              p.id,
+              docs ? (docs[p.id] ?? null) : p.pageKey ? (await readValue(dbLike, p.pageKey)).value : null,
+            ] as const,
+        ),
       ),
-    ),
-    dbLike
-      .select({ icon: homepageCatalogs.iconMediaId })
-      .from(homepageCatalogs)
-      .where(eq(homepageCatalogs.isEnabled, true)),
-    dbLike.select({ logo: partnerLogos.logoMediaId }).from(partnerLogos).where(eq(partnerLogos.isEnabled, true)),
-    dbLike
-      .select({ avatar: testimonials.avatarMediaId })
-      .from(testimonials)
-      .where(and(eq(testimonials.isFeatured, true), eq(testimonials.status, 'published')))
-      .orderBy(asc(testimonials.displayOrder))
-      .limit(6),
-    dbLike
-      .select({
-        before: projects.beforeImageMediaId,
-        after: projects.afterImageMediaId,
-        featured: projects.isFeatured,
-      })
-      .from(projects)
-      .where(eq(projects.status, 'published')),
-    dbLike
-      .select({ id: projectGalleryImages.mediaId })
-      .from(projectGalleryImages)
-      .innerJoin(projects, eq(projects.id, projectGalleryImages.projectId))
-      .where(eq(projects.status, 'published')),
-    dbLike
-      .select({ icon: services.iconMediaId, image: services.imageMediaId })
-      .from(services)
-      .where(eq(services.isEnabled, true)),
-  ]);
+      dbLike
+        .select({ icon: homepageCatalogs.iconMediaId })
+        .from(homepageCatalogs)
+        .where(eq(homepageCatalogs.isEnabled, true)),
+      dbLike.select({ logo: partnerLogos.logoMediaId }).from(partnerLogos).where(eq(partnerLogos.isEnabled, true)),
+      dbLike
+        .select({ avatar: testimonials.avatarMediaId })
+        .from(testimonials)
+        .where(and(eq(testimonials.isFeatured, true), eq(testimonials.status, 'published')))
+        .orderBy(asc(testimonials.displayOrder))
+        .limit(6),
+      dbLike
+        .select({
+          before: projects.beforeImageMediaId,
+          after: projects.afterImageMediaId,
+          featured: projects.isFeatured,
+        })
+        .from(projects)
+        .where(eq(projects.status, 'published')),
+      dbLike
+        .select({ id: projectGalleryImages.mediaId })
+        .from(projectGalleryImages)
+        .innerJoin(projects, eq(projects.id, projectGalleryImages.projectId))
+        .where(eq(projects.status, 'published')),
+      dbLike.select({ id: galleryItems.mediaId }).from(galleryItems),
+      dbLike
+        .select({ icon: services.iconMediaId, image: services.imageMediaId })
+        .from(services)
+        .where(eq(services.isEnabled, true)),
+    ]);
 
   const out = Object.fromEntries(
     pageDocs.map(([id, doc]) => [id, new Set<string>(doc ? collectMediaIds(doc) : [])]),
@@ -121,6 +127,11 @@ export async function pageMediaIds(
   add(
     'our-work',
     gallery.map((g) => g.id),
+  );
+
+  add(
+    'gallery',
+    wall.map((g) => g.id),
   );
 
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v]])) as Record<PublicPageId, string[]>;

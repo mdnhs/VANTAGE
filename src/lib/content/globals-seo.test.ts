@@ -45,6 +45,7 @@ describe('PageSeoGlobal', () => {
       'seo.page.home',
       'seo.page.services',
       'seo.page.our-work',
+      'seo.page.gallery',
       'seo.page.insurance',
       'seo.page.about',
       'seo.page.process',

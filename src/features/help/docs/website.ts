@@ -376,4 +376,30 @@ export const WEBSITE_DOCS: readonly HelpArticle[] = [
       },
     ],
   },
+  {
+    slug: 'gallery',
+    group: 'website',
+    title: 'Add photos and videos to the Gallery',
+    description: 'Fill the public Gallery page, change the order and take items off.',
+    lead: '**Website › Gallery** holds the photos and videos shown on the public Gallery page.',
+    permission: { content: ['read'] },
+    keywords: ['gallery', 'photos', 'videos', 'upload', 'masonry'],
+    sections: [
+      {
+        title: 'Add and arrange',
+        blocks: [
+          {
+            type: 'steps',
+            items: [
+              'Open **Website** and choose **Gallery**.',
+              'Drop one or many files on **Drop files here or choose them**, or use **Add photos from library** and **Add videos from library**.',
+              'Use the arrow buttons under an item to move it. New files appear first.',
+              'Press the cross to take an item off the page. The file stays in **Media**.',
+            ],
+          },
+          { type: 'open', href: '/dashboard/website/gallery', label: 'Open Gallery' },
+        ],
+      },
+    ],
+  },
 ];

@@ -39,6 +39,7 @@ const GROUP: Record<GlobalKey, Group> = {
   'seo.page.home': 'seo',
   'seo.page.services': 'seo',
   'seo.page.our-work': 'seo',
+  'seo.page.gallery': 'seo',
   'seo.page.insurance': 'seo',
   'seo.page.about': 'seo',
   'seo.page.process': 'seo',
@@ -116,7 +117,7 @@ const GRANTS: Record<RoleName, Record<Group, [boolean, boolean]>> = {
 
 describe('global access', () => {
   it('guards every seo.page.* key with seo.read / seo.update', () => {
-    expect(SEO_PAGE_KEYS).toHaveLength(8);
+    expect(SEO_PAGE_KEYS).toHaveLength(9);
     for (const key of SEO_PAGE_KEYS) {
       expect(EDITABLE_GLOBAL_KEYS).toContain(key);
       expect(GLOBAL_ACCESS[key]).toEqual({ read: { seo: ['read'] }, update: { seo: ['update'] } });

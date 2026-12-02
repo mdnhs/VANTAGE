@@ -34,6 +34,7 @@ describe('globals schemas', () => {
         'seo.page.home',
         'seo.page.services',
         'seo.page.our-work',
+        'seo.page.gallery',
         'seo.page.insurance',
         'seo.page.about',
         'seo.page.process',
@@ -68,6 +69,7 @@ describe('defaults equal today’s public copy', () => {
       ['Home', '/', false],
       ['Services', '/services', false],
       ['Our Work', '/our-work', false],
+      ['Gallery', '/gallery', false],
       ['Insurance', '/insurance', false],
       ['Contact', '/contact', false],
       ['About', '/about', true],
@@ -166,10 +168,10 @@ describe('supportBot global', () => {
 });
 
 describe('globals limits', () => {
-  it('caps navigation links at 7, footer columns at 4, legal links at 6, recipients at 10', () => {
+  it('caps navigation links at 8, footer columns at 4, legal links at 6, recipients at 10', () => {
     const link = { label: 'x', href: '/x' };
-    expect(GLOBALS.navigation.safeParse({ links: Array(7).fill(link) }).success).toBe(true);
-    expect(GLOBALS.navigation.safeParse({ links: Array(8).fill(link) }).success).toBe(false);
+    expect(GLOBALS.navigation.safeParse({ links: Array(8).fill(link) }).success).toBe(true);
+    expect(GLOBALS.navigation.safeParse({ links: Array(9).fill(link) }).success).toBe(false);
     expect(GLOBALS.footer.safeParse({ columns: Array(5).fill({ title: 't', links: [] }) }).success).toBe(false);
     expect(GLOBALS.footer.safeParse({ legalLinks: Array(7).fill(link) }).success).toBe(false);
     const emails = (n: number) => Array.from({ length: n }, (_, i) => `a${i}@example.com`);

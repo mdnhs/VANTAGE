@@ -23,6 +23,7 @@ const ALL_WEBSITE = [
   'website-services',
   'website-legal-pages',
   'website-work',
+  'website-gallery',
   'website-about',
   'website-process',
   'website-contact',

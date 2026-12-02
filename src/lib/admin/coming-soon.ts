@@ -15,6 +15,7 @@ export const REAL_ROUTES: ReadonlySet<string> = new Set([
   '/dashboard/website/services',
   '/dashboard/website/legal-pages',
   '/dashboard/website/projects',
+  '/dashboard/website/gallery',
   '/dashboard/website/insurance',
   '/dashboard/website/about',
   '/dashboard/website/process-page',

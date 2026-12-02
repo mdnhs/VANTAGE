@@ -15,11 +15,11 @@ import {
 // Titles and descriptions equal the pre-Phase-6 page metadata: see default-parity.test.ts.
 
 describe('public page registry', () => {
-  it('lists the eight pages with unique paths and LIVE_PATHS matching', () => {
-    expect(PUBLIC_PAGE_IDS).toHaveLength(8);
+  it('lists the nine pages with unique paths and LIVE_PATHS matching', () => {
+    expect(PUBLIC_PAGE_IDS).toHaveLength(9);
     const paths = PUBLIC_PAGE_IDS.map((id) => PUBLIC_PAGES[id].path);
-    expect(new Set(paths).size).toBe(8);
-    expect(LIVE_PATHS.size).toBe(8);
+    expect(new Set(paths).size).toBe(9);
+    expect(LIVE_PATHS.size).toBe(9);
     for (const path of paths) expect(LIVE_PATHS.has(path)).toBe(true);
     expect(LIVE_PATHS.has('/old')).toBe(false);
     for (const id of PUBLIC_PAGE_IDS) expect(PUBLIC_PAGES[id].id).toBe(id);
@@ -67,7 +67,8 @@ describe('public page registry', () => {
 
   it('links each page to its page.* global', () => {
     for (const id of PUBLIC_PAGE_IDS) {
-      expect(PUBLIC_PAGES[id].pageKey).toBe(`page.${id}`);
+      // The Gallery has no page copy to edit: its content is the uploaded files.
+      expect(PUBLIC_PAGES[id].pageKey).toBe(id === 'gallery' ? null : `page.${id}`);
     }
   });
 

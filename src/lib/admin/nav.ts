@@ -96,7 +96,14 @@ export const NAV: readonly NavItem[] = [
         label: 'Our work',
         href: '/dashboard/website/projects',
         permission: { content: ['read'] },
-        keywords: ['projects', 'portfolio', 'gallery'],
+        keywords: ['projects', 'portfolio'],
+      },
+      {
+        id: 'website-gallery',
+        label: 'Gallery',
+        href: '/dashboard/website/gallery',
+        permission: { content: ['read'] },
+        keywords: ['photos', 'videos', 'masonry'],
       },
       {
         id: 'website-insurance',

@@ -9,6 +9,7 @@ export * from './projects';
 export * from './project-gallery-images';
 export * from './testimonials';
 export * from './partner-logos';
+export * from './gallery-items';
 export * from './homepage-process-steps';
 export * from './homepage-catalogs';
 export * from './quote-requests';

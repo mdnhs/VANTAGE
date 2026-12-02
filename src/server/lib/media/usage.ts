@@ -11,8 +11,10 @@ import {
 import type { DbLike } from '@/server/db';
 import {
   enquiryPhotos,
+  galleryItems,
   homepageCatalogs,
   legalPages,
+  media,
   partnerLogos,
   projectGalleryImages,
   projects,
@@ -33,6 +35,7 @@ export const MEDIA_REFERRER_TABLES = [
   'projects',
   'project_gallery_images',
   'testimonials',
+  'gallery_items',
   'enquiry_photos',
   'legal_pages',
 ] as const;
@@ -125,6 +128,15 @@ export async function mediaUsage(db: DbLike, id: string): Promise<MediaUse[]> {
       .where(eq(testimonials.avatarMediaId, id)),
     'Testimonial',
     '/dashboard/website/testimonials',
+  );
+  content(
+    await db
+      .select({ id: galleryItems.id, name: media.filename })
+      .from(galleryItems)
+      .innerJoin(media, eq(media.id, galleryItems.mediaId))
+      .where(eq(galleryItems.mediaId, id)),
+    'Gallery',
+    '/dashboard/website/gallery',
   );
   content(
     await db

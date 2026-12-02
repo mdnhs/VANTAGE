@@ -9,14 +9,15 @@ import { cn } from '@/lib/utils';
 
 import { mediaKeys } from '../hooks/use-media';
 import { MediaApiError } from '../services/api';
-import type { MediaItem, MediaKind } from '../types';
-import { ACCEPT, uploadMedia } from '../upload';
+import type { MediaItem } from '../types';
+import { ACCEPT, uploadMedia, type UploadKind } from '../upload';
 
 type Progress = { id: number; name: string; pct: number };
 type Failure = { id: number; file: File; message: string };
 let nextId = 0;
 
-const HINT: Record<MediaKind | 'any', string> = {
+const HINT: Record<UploadKind, string> = {
+  visual: 'Photos up to 20 MB; MP4 or WebM videos up to 100 MB',
   image: 'JPEG, PNG, WebP or AVIF, up to 20 MB each',
   video: 'MP4 or WebM, up to 100 MB each',
   any: 'JPEG, PNG, WebP, AVIF, PDF up to 20 MB; MP4 or WebM up to 100 MB',
@@ -32,7 +33,7 @@ export function UploadDropzone({
   disabled = false,
   onUploaded,
 }: {
-  kind?: MediaKind | 'any';
+  kind?: UploadKind;
   multiple?: boolean;
   compact?: boolean;
   disabled?: boolean;

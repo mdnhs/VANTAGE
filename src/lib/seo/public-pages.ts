@@ -1,4 +1,4 @@
-// The eight public pages are code routes, not CMS rows, so this registry is the one list the
+// The nine public pages are code routes, not CMS rows, so this registry is the one list the
 // SEO area (overview, per-page tab, checks, sitemap, proxy) works from. Isomorphic: no server imports.
 // Default titles and descriptions are keyword- and location-led and brand-neutral (default-parity.test.ts pins them).
 
@@ -9,6 +9,7 @@ export const PUBLIC_PAGE_IDS = [
   'home',
   'services',
   'our-work',
+  'gallery',
   'insurance',
   'about',
   'process',
@@ -93,6 +94,20 @@ export const PUBLIC_PAGES: Record<PublicPageId, PublicPage> = {
     editorHref: '/dashboard/website/projects',
     editorTab: true,
     pageKey: 'page.our-work',
+    hasH1: true,
+    codeLinks: 2,
+  },
+  gallery: {
+    id: 'gallery',
+    path: '/gallery',
+    label: 'Gallery page',
+    title: 'Body Shop Photo & Video Gallery',
+    crumb: 'Gallery',
+    description:
+      'Photos and videos from our Dublin body shop: cars in the workshop, repairs in progress and finished paintwork, straight from our technicians.',
+    editorHref: '/dashboard/seo/pages/gallery',
+    editorTab: false,
+    pageKey: null,
     hasH1: true,
     codeLinks: 2,
   },

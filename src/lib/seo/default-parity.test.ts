@@ -30,6 +30,12 @@ const TODAY: Record<PublicPageId, { title: string; description: string; canonica
       'Before and after photos of our crash repairs, resprays and restorations in Dublin: factory panel gaps and colour matches you cannot tell apart.',
     canonical: '/our-work',
   },
+  gallery: {
+    title: `Body Shop Photo & Video Gallery | ${SITE}`,
+    description:
+      'Photos and videos from our Dublin body shop: cars in the workshop, repairs in progress and finished paintwork, straight from our technicians.',
+    canonical: '/gallery',
+  },
   insurance: {
     title: `Insurance Claim Car Repairs in Dublin | ${SITE}`,
     description:

@@ -20,6 +20,7 @@ import { adminUsers } from './admin-users';
 import { adminUsersLookup } from './admin-users-lookup';
 import { auth } from './auth';
 import { contacts } from './contacts';
+import { gallery } from './gallery';
 import { homepageCatalogs } from './homepage-catalogs';
 import { internalJobs } from './internal-jobs';
 import { homepageProcessSteps } from './homepage-process-steps';
@@ -94,6 +95,7 @@ export const api = app
   .route('/projects', projects)
   .route('/testimonials', testimonials)
   .route('/partner-logos', partnerLogos)
+  .route('/gallery', gallery)
   .route('/homepage-catalogs', homepageCatalogs)
   .route('/homepage-process-steps', homepageProcessSteps)
   .route('/quotes', quoteRequests)

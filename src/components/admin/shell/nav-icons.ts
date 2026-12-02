@@ -36,6 +36,7 @@ import {
   WrenchIcon,
   ArrowRightLeftIcon,
   CameraIcon,
+  ImagesIcon,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -60,6 +61,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   'website-services': WrenchIcon,
   'website-legal-pages': ScaleIcon,
   'website-work': CameraIcon,
+  'website-gallery': ImagesIcon,
   'website-insurance': ShieldIcon,
   'website-about': InfoIcon,
   'website-process': ListOrderedIcon,

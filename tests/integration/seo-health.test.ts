@@ -46,10 +46,10 @@ beforeEach(async () => {
 });
 
 describe('computeSeoHealth', () => {
-  it('scores the eight pages on an empty database', async () => {
+  it('scores the nine pages on an empty database', async () => {
     const h = await computeSeoHealth();
-    expect(h.entities).toBe(8);
-    expect(h.total).toBe(64);
+    expect(h.entities).toBe(9);
+    expect(h.total).toBe(72);
     expect(h.alt).toEqual({ images: 0, described: 0, decorative: 0, missing: 0 });
     // The built-in titles and descriptions pass every check.
     expect(h.issues).toEqual([]);
@@ -144,7 +144,7 @@ describe('computeSeoHealth', () => {
 
   it('flags noindex', async () => {
     await put('seo', { robots: 'noindex' });
-    expect((await computeSeoHealth()).issues.filter((i) => i.check === 'indexable')).toHaveLength(8);
+    expect((await computeSeoHealth()).issues.filter((i) => i.check === 'indexable')).toHaveLength(9);
   });
 });
 
@@ -165,7 +165,7 @@ describe('production without SITE_ENV', () => {
       message: 'Search engines are blocked: SITE_ENV is not set to production',
       fixHref: null,
     });
-    expect(h.issues.filter((i) => i.kind === 'page' && i.check === 'indexable')).toHaveLength(8);
+    expect(h.issues.filter((i) => i.kind === 'page' && i.check === 'indexable')).toHaveLength(9);
   });
 
   it('is silent once SITE_ENV is production, and outside a production build', async () => {
@@ -192,6 +192,6 @@ describe('GET /admin/seo/overview', () => {
   it.each(ROLE_NAMES)('%s follows seo.read', async (role) => {
     const res = await call('/admin/seo/overview', cookies[role]);
     expect(res.status).toBe(hasPermission([role], { seo: ['read'] }) ? 200 : 403);
-    if (res.status === 200) expect(((await res.json()) as { data: { entities: number } }).data.entities).toBe(8);
+    if (res.status === 200) expect(((await res.json()) as { data: { entities: number } }).data.entities).toBe(9);
   });
 });

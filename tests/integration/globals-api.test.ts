@@ -190,8 +190,8 @@ describe('PUT /admin/globals/:key', () => {
     expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
   });
 
-  it('enforces the per-key limits (navigation links at 7)', async () => {
-    const links = Array.from({ length: 8 }, (_, i) => ({ label: `L${i}`, href: `/l${i}` }));
+  it('enforces the per-key limits (navigation links at 8)', async () => {
+    const links = Array.from({ length: 9 }, (_, i) => ({ label: `L${i}`, href: `/l${i}` }));
     const res = await put(cookies.owner, 'navigation', { version: 0, value: { links } });
     expect(res.status).toBe(422);
     expect(Object.keys((await json(res)).error.causes!)).toEqual(['links']);
