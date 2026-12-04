@@ -101,6 +101,15 @@ describe('admin.css', () => {
     expect(css).not.toMatch(/^\s*body\s*\{/m);
     expect(css).not.toMatch(/@layer base\s*\{[^]*?\n\s*\*\s*\{/);
   });
+
+  it('styles form fields only inside the admin, keeping the invalid edge', () => {
+    const fields = ruleBlocks(css).filter(([selector]) => selector.includes("data-slot='input'"));
+    expect(fields.length).toBeGreaterThan(0);
+    for (const [selector] of fields) expect(selector).toContain(':root:has([data-admin-root])');
+    expect(fields.some(([selector, body]) => selector.includes('aria-invalid') && body.includes('--destructive'))).toBe(
+      true,
+    );
+  });
 });
 
 function escape(s: string) {

@@ -1,5 +1,8 @@
 'use client';
 
+import { APP_ROUTES } from '@/lib/routes/app-routes';
+import { useRouter } from 'next/navigation';
+
 import { toast } from 'sonner';
 import { PageHeader, TOOLBAR_CHIP, TOOLBAR_ICON } from '@/components/admin/dashboard/page-header';
 import { EnquiryActions } from '@/features/enquiries/components/enquiry-actions';
@@ -24,7 +27,6 @@ import {
 import { EmptyState } from '@/components/admin/dashboard/empty-state';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { QuoteInboxItem } from './quote-inbox-item';
 import { QuoteInboxDetail } from './quote-inbox-detail';
@@ -61,6 +63,7 @@ const FOLDERS: Array<{
 ];
 
 export function QuoteInboxView({ initialData, initialStats }: QuoteInboxViewProps) {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [viewMode, setViewMode] = useState<'inbox' | 'kanban'>('kanban');
   const [status, setStatus] = useState<QuoteStatus | 'all'>('all');
@@ -68,7 +71,6 @@ export function QuoteInboxView({ initialData, initialStats }: QuoteInboxViewProp
   const debouncedSearch = useDebouncedValue(search, 300);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
-  const [isKanbanSheetOpen, setIsKanbanSheetOpen] = useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   const { data: stats, refetch: refetchStats, isFetching: isFetchingStats } = useQuoteRequestStats();
@@ -108,10 +110,10 @@ export function QuoteInboxView({ initialData, initialStats }: QuoteInboxViewProp
       if (viewMode === 'inbox') {
         setIsMobileDetailOpen(true);
       } else {
-        setIsKanbanSheetOpen(true);
+        router.push(APP_ROUTES.leads.quotes.details(id));
       }
     },
-    [viewMode],
+    [viewMode, router],
   );
 
   const handleDeleted = (id: string) => {
@@ -119,7 +121,6 @@ export function QuoteInboxView({ initialData, initialStats }: QuoteInboxViewProp
       const remaining = quotes.filter((q) => q.id !== id);
       setSelectedId(remaining.length > 0 ? remaining[0].id : null);
       setIsMobileDetailOpen(false);
-      setIsKanbanSheetOpen(false);
     }
     // useDeleteQuoteRequest's onSuccess already invalidates lists()+stats(); no manual refetch needed here.
   };
@@ -269,23 +270,6 @@ export function QuoteInboxView({ initialData, initialStats }: QuoteInboxViewProp
               />
             )}
           </div>
-
-          {/* Slide-over Detail Sheet for Kanban Card Inspection */}
-          <Sheet open={isKanbanSheetOpen} onOpenChange={setIsKanbanSheetOpen}>
-            <SheetContent
-              side='right'
-              className='w-full overflow-hidden p-0 shadow-2xl sm:max-w-xl md:max-w-2xl lg:max-w-3xl xl:max-w-4xl'
-            >
-              {selectedQuote ? (
-                <QuoteInboxDetail
-                  key={selectedQuote.id}
-                  quote={selectedQuote}
-                  onCloseMobile={() => setIsKanbanSheetOpen(false)}
-                  onDeleted={handleDeleted}
-                />
-              ) : null}
-            </SheetContent>
-          </Sheet>
         </div>
       ) : (
         /* VIEW MODE 2: CLASSIC SPLIT INBOX VIEW */
