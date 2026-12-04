@@ -41,6 +41,15 @@ describe('loadTrackingFrame', () => {
     expect(frame).toMatchObject({ active: true, gtmId: 'GTM-TEST123', ga4Id: 'G-TEST123' });
   });
 
+  it('falls back to the built-in wording for a cleared banner label', async () => {
+    state.settings = { consent: { enabled: false, title: '', accept: '', body: '  ' } };
+    state.tracking = { gtmId: 'GTM-TEST123', ga4Id: null, pixelId: null };
+    const { frame, consent } = await loadTrackingFrame();
+    expect(frame.active).toBe(true);
+    expect(consent).toMatchObject({ title: 'Cookies on this site', accept: 'Accept all' });
+    expect(consent.body).toContain('analytics and marketing cookies');
+  });
+
   it('drops every snippet when DISABLE_CUSTOM_SCRIPTS is on', async () => {
     state.settings = { scripts: { snippets: [snippet] } };
     expect((await loadTrackingFrame()).frame.scripts).toHaveLength(1);
