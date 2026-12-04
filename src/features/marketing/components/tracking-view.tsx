@@ -102,6 +102,7 @@ export function TrackingView() {
           </div>
           <div className='flex flex-col gap-6'>
             <TrackingStatus doc={doc.data} />
+            <ConsentSetupNote />
             <TestEvent />
           </div>
         </div>
@@ -113,6 +114,29 @@ export function TrackingView() {
 function useCanEdit() {
   const actor = useActor();
   return useCan({ tracking: ['update'] }) && !actor.impersonatedBy;
+}
+
+// Whoever works in Tag Manager needs this: the site sends consent signals, but each tag must honour them.
+function ConsentSetupNote() {
+  return (
+    <DashboardCard title='Tag Manager consent setup'>
+      <p className='text-sm text-muted-foreground'>
+        The site loads Tag Manager with every consent type denied and updates it when a visitor chooses. Set this up
+        once inside Tag Manager so tags respect that choice:
+      </p>
+      <ul className='list-disc space-y-1 pl-5 text-sm text-muted-foreground'>
+        <li>
+          In the <strong>Google Ads</strong> tags, open Consent Settings and require <code>ad_storage</code>.
+        </li>
+        <li>
+          In the <strong>GA4</strong> tags, open Consent Settings and require <code>analytics_storage</code>.
+        </li>
+        <li>
+          Turn on <strong>Consent overview</strong> under Container Settings, then check it in Preview mode.
+        </li>
+      </ul>
+    </DashboardCard>
+  );
 }
 
 function TestEvent() {
