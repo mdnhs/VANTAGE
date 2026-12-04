@@ -43,7 +43,7 @@ const save = (key: string, value: unknown) => settingsRepository.save(key, { ver
 // The public quote form sends a WhatsApp number and a photo, no name or email.
 const PHOTO =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-const quote = { phone: '0871234567', photoUrls: [PHOTO] };
+const quote = { phone: '0871234567', description: 'Dent', photoUrls: [PHOTO] };
 const contact = { firstName: 'Pat', lastName: 'Q', email: 'pat@example.com', phone: '0871234567', message: 'hi' };
 
 const post = (path: string, body: unknown, cookie?: string) =>

@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PRESS } from '@/components/marketing/ui/motion-link';
 import { DrawCheck } from '@/components/marketing/ui/reveal';
+import { APP_ROUTES } from '@/lib/routes/app-routes';
 import { imageFileToDataUrl } from '@/lib/image-to-data-url';
 import { whatsappHref } from '@/lib/content/phone';
 import { submitQuoteRequest } from '@/features/quote-requests/services/api';
@@ -90,14 +91,12 @@ function SubmitRow({
   busy,
   responseTime,
   noCard,
-  whatsappHref,
-  whatsappLabel,
+  viaWhatsapp,
 }: {
   responseTime: string;
   noCard: string;
-  // The business's WhatsApp chat link; when set, a second button sits beside the submit button.
-  whatsappHref?: string;
-  whatsappLabel: string;
+  // The button also opens WhatsApp, so it carries the WhatsApp icon.
+  viaWhatsapp: boolean;
   label: string;
   type: 'button' | 'submit';
   onClick?: () => void;
@@ -127,6 +126,9 @@ function SubmitRow({
               >
                 {busy ? (
                   <Loader2 aria-hidden className='size-[18px] animate-spin text-[#f1f3f6]' />
+                ) : viaWhatsapp ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={ICONS.whatsapp} alt='' width={22} height={22} className='block size-[22px] shrink-0' />
                 ) : (
                   <FigmaIcon src={ICONS.quote} size={18} inset='8.33%' bleed='-3.75%' />
                 )}
@@ -144,23 +146,6 @@ function SubmitRow({
             />
           </RevealContent>
         </motion.button>
-
-        {whatsappHref && (
-          <motion.a
-            {...PRESS}
-            href={whatsappHref}
-            target='_blank'
-            rel='noopener noreferrer'
-            data-reveal-button
-            className='relative flex h-[46px] w-full items-center justify-center overflow-hidden rounded-[12px] border border-[#3e4551] bg-[#2e343e] px-[21px] text-[13px] leading-normal font-semibold tracking-[1.04px] whitespace-nowrap text-[#f1f3f6] uppercase transition-colors hover:border-white/[0.28] hover:bg-white/[0.1] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none sm:h-auto sm:w-auto sm:shrink-0 sm:rounded-[8px] sm:py-[11px]'
-          >
-            <RevealContent band='brand' className='gap-[10px]'>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ICONS.whatsapp} alt='' width={22} height={22} className='block size-[22px] shrink-0' />
-              {whatsappLabel}
-            </RevealContent>
-          </motion.a>
-        )}
       </div>
       <div className='flex w-full flex-col items-center gap-2 text-[12px] leading-normal sm:flex-row sm:justify-between'>
         <span className='flex items-center gap-[6px] text-[#a4abb6]'>
@@ -203,16 +188,17 @@ interface QuoteFormProps {
   source?: 'quote_page' | 'homepage_estimator';
   // Editable in Settings > Forms & microcopy; the defaults are the original copy.
   copy: QuoteCopy;
-  // The business's own WhatsApp number (for the "WhatsApp photos" button); no button when empty.
+  // The business's own WhatsApp number. When set, sending the form also opens that chat.
   whatsappNumber?: string | null;
 }
 
-// The quote form asks for two things: the customer's WhatsApp number and photos of the damage.
+// The quote form needs the customer's WhatsApp number and a description of the damage; photos are optional.
 export function QuoteForm({ copy, intro, source = 'quote_page', whatsappNumber }: QuoteFormProps) {
   const { labels, placeholders, hints, buttons } = copy;
   const insurance = useInsuranceEnabled();
 
   const [phone, setPhone] = useState('');
+  const [problem, setProblem] = useState('');
   const [photos, setPhotos] = useState<File[]>([]);
   const photoCount = photos.length;
 
@@ -221,11 +207,30 @@ export function QuoteForm({ copy, intro, source = 'quote_page', whatsappNumber }
   const stamp = useEnquiryStamp();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // The chat link of the request just sent, for the success screen.
+  const [sentChat, setSentChat] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // The business chat with the form's text ready to send. A link cannot carry files, so the
+  // photos reach the business through the saved quote.
+  const chatHref = (quoteId: string | undefined, photosSent: number) => {
+    if (!whatsappNumber) return null;
+    const text = [
+      'Hello, I would like a free quote.',
+      `My WhatsApp number: ${phone.trim()}`,
+      `Damage: ${problem.trim()}`,
+      `Photos: ${photosSent}`,
+      // Opens this request in the admin; anyone not signed in as staff gets the login page.
+      quoteId && `View request: ${window.location.origin}${APP_ROUTES.leads.quotes.details(quoteId)}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    return `${whatsappHref(whatsappNumber)}?text=${encodeURIComponent(text)}`;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (phone.trim().length < 5 || photos.length === 0) {
+    if (phone.trim().length < 5 || !problem.trim()) {
       setErrorMessage(copy.errors.required);
       return;
     }
@@ -233,24 +238,36 @@ export function QuoteForm({ copy, intro, source = 'quote_page', whatsappNumber }
     setIsSubmitting(true);
     setErrorMessage(null);
 
+    // The tab must open during the click, or the browser blocks it; it is pointed at the chat
+    // once the quote is saved.
+    const chat = whatsappNumber ? window.open('', '_blank') : null;
+    if (chat) chat.opener = null;
+    let saved = false;
+
     try {
       const converted = await Promise.all(photos.map(imageFileToDataUrl));
       const photoUrls = converted.filter((url): url is string => Boolean(url));
-      if (photoUrls.length === 0) {
-        setErrorMessage(copy.errors.required);
+      // Photos were chosen but none could be read: say so rather than send without them.
+      if (photos.length > 0 && photoUrls.length === 0) {
+        setErrorMessage(copy.errors.photos);
         return;
       }
 
       const eventId = newEventId();
-      await submitQuoteRequest({
+      const quote = await submitQuoteRequest({
         phone: phone.trim(),
-        photoUrls,
+        description: problem.trim(),
+        photoUrls: photoUrls.length > 0 ? photoUrls : undefined,
         source,
         eventId,
         sourcePath: window.location.pathname,
         website,
         stamp,
       });
+      saved = true;
+      const href = chatHref(quote.id, photoUrls.length);
+      if (chat) chat.location.href = href!;
+      setSentChat(href);
       setSubmitted(true);
       try {
         track({
@@ -265,12 +282,15 @@ export function QuoteForm({ copy, intro, source = 'quote_page', whatsappNumber }
       const msg = err instanceof Error ? err.message : copy.errors.generic;
       setErrorMessage(msg);
     } finally {
+      if (!saved) chat?.close();
       setIsSubmitting(false);
     }
   };
 
   const handleReset = () => {
     setPhone('');
+    setProblem('');
+    setSentChat(null);
     setPhotos([]);
     setSubmitted(false);
   };
@@ -332,6 +352,18 @@ export function QuoteForm({ copy, intro, source = 'quote_page', whatsappNumber }
             <p className='mt-2 max-w-md text-[14px] leading-[22px] text-[#a4abb6]'>
               {fillCopy(copy.success.body, { phone })}
             </p>
+            {sentChat && (
+              <a
+                href={sentChat}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='mt-6 flex items-center gap-[10px] rounded-[8px] border border-brand bg-brand px-5 py-2.5 text-[13px] font-semibold tracking-[1.04px] text-[#f1f3f6] uppercase transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ICONS.whatsapp} alt='' width={22} height={22} className='block size-[22px]' />
+                {buttons.whatsapp}
+              </a>
+            )}
             <button
               data-reveal-button
               type='button'
@@ -362,8 +394,21 @@ export function QuoteForm({ copy, intro, source = 'quote_page', whatsappNumber }
               </p>
             </FieldGroup>
 
+            <FieldGroup label={`${labels.problem} *`} htmlFor='quote-problem'>
+              <textarea
+                id='quote-problem'
+                rows={3}
+                required
+                maxLength={3000}
+                value={problem}
+                onChange={(e) => setProblem(e.target.value)}
+                placeholder={placeholders.problem}
+                className={`${FIELD_INPUT} resize-y`}
+              />
+            </FieldGroup>
+
             {/* Photo dropzone */}
-            <FieldGroup label={`${labels.photos} *`} className='lg:flex-1'>
+            <FieldGroup label={labels.photos} className='lg:flex-1'>
               <label className='group flex w-full cursor-pointer flex-col items-center justify-center gap-[8px] rounded-[14px] border border-dashed border-[#4e5663] px-[16px] py-[12px] text-center transition-colors focus-within:border-brand hover:border-brand/70 hover:bg-[#20252d] sm:rounded-[12px] sm:px-[20px] sm:py-[14px] lg:flex-1'>
                 <input
                   type='file'
@@ -407,11 +452,10 @@ export function QuoteForm({ copy, intro, source = 'quote_page', whatsappNumber }
               </motion.p>
             )}
             <SubmitRow
-              label={isSubmitting ? buttons.submitting : buttons.submit}
+              label={isSubmitting ? buttons.submitting : whatsappNumber ? buttons.whatsapp : buttons.submit}
               type='submit'
               responseTime={copy.responseTime}
-              whatsappHref={whatsappNumber ? whatsappHref(whatsappNumber) : undefined}
-              whatsappLabel={buttons.whatsapp}
+              viaWhatsapp={Boolean(whatsappNumber)}
               noCard={copy.noCard}
               disabled={isSubmitting}
               busy={isSubmitting}

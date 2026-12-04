@@ -158,7 +158,8 @@ describe('forms from default copy', () => {
     render(<QuoteForm copy={parseGlobal('quoteForm', {})} />);
     for (const text of [
       /^Your WhatsApp Number/,
-      /^Upload Damage Photos \(Up to 4 Angles\)/,
+      /^Upload Damage Photos \(Optional, Up to 4\)/,
+      /^Describe the Damage/,
       'Send my free quote request',
       'We reply on WhatsApp with your estimate',
       'Average response time: 48 minutes',
@@ -180,6 +181,71 @@ describe('forms from default copy', () => {
     }
     expect(screen.getByText('We aim to respond to all enquiries within 24 hours.')).toBeTruthy();
     expect(screen.getByRole('option', { name: 'Select a service...' })).toBeTruthy();
+  });
+});
+
+describe('quote form with a business WhatsApp number', () => {
+  const copy = parseGlobal('quoteForm', {});
+  const chat = { location: { href: '' }, close: vi.fn(), opener: {} as unknown };
+  const send = async () => {
+    render(<QuoteForm copy={copy} whatsappNumber='+353 87 000 1111' />);
+    fireEvent.change(screen.getByPlaceholderText(copy.placeholders.whatsapp), { target: { value: '0871234567' } });
+    fireEvent.change(screen.getByLabelText(new RegExp(copy.labels.problem)), { target: { value: 'Dent & scratch' } });
+    fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [new File(['x'], 'damage.png', { type: 'image/png' })] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send via WhatsApp' }));
+    await waitFor(() => expect(submitQuoteRequest).toHaveBeenCalledTimes(1));
+  };
+
+  beforeEach(() => {
+    vi.mocked(submitQuoteRequest).mockReset();
+    chat.location.href = '';
+    chat.close.mockClear();
+    vi.spyOn(window, 'open').mockReturnValue(chat as unknown as Window);
+  });
+  afterEach(() => vi.mocked(window.open).mockRestore());
+
+  it('has one button, which saves the quote and opens the business chat with the text', async () => {
+    vi.mocked(submitQuoteRequest).mockResolvedValue({ id: 'q-1' } as never);
+    await send();
+    await waitFor(() => expect(chat.location.href).not.toBe(''));
+    const url = new URL(chat.location.href);
+    expect(url.origin + url.pathname).toBe('https://wa.me/353870001111');
+    expect(url.searchParams.get('text')).toBe(
+      'Hello, I would like a free quote.\nMy WhatsApp number: 0871234567\nDamage: Dent & scratch\nPhotos: 1' +
+        `\nView request: ${window.location.origin}/dashboard/enquiries/quotes/q-1`,
+    );
+    expect(screen.queryByRole('button', { name: copy.buttons.submit })).toBeNull();
+    // A way back to the chat if the browser blocked the new tab.
+    expect(screen.getByRole('link', { name: 'Send via WhatsApp' }).getAttribute('href')).toBe(chat.location.href);
+  });
+
+  it('will not send until the damage is described', async () => {
+    render(<QuoteForm copy={copy} whatsappNumber='+353 87 000 1111' />);
+    fireEvent.change(screen.getByPlaceholderText(copy.placeholders.whatsapp), { target: { value: '0871234567' } });
+    fireEvent.submit(document.querySelector('form')!);
+    await screen.findByText(copy.errors.required);
+    expect(submitQuoteRequest).not.toHaveBeenCalled();
+    expect(window.open).not.toHaveBeenCalled();
+  });
+
+  it('sends without a photo', async () => {
+    vi.mocked(submitQuoteRequest).mockResolvedValue({} as never);
+    render(<QuoteForm copy={copy} whatsappNumber='+353 87 000 1111' />);
+    fireEvent.change(screen.getByPlaceholderText(copy.placeholders.whatsapp), { target: { value: '0871234567' } });
+    fireEvent.change(screen.getByLabelText(new RegExp(copy.labels.problem)), { target: { value: 'Dent' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send via WhatsApp' }));
+    await waitFor(() => expect(chat.location.href).not.toBe(''));
+    expect(vi.mocked(submitQuoteRequest).mock.calls[0]![0].photoUrls).toBeUndefined();
+  });
+
+  it('closes the new tab when the quote could not be saved', async () => {
+    vi.mocked(submitQuoteRequest).mockRejectedValue(new Error('nope'));
+    await send();
+    await screen.findByText('nope');
+    expect(chat.close).toHaveBeenCalled();
+    expect(chat.location.href).toBe('');
   });
 });
 
@@ -236,9 +302,10 @@ describe('generate_lead from the contact form', () => {
 });
 
 describe.each([['QuoteForm', 'quote']] as const)('generate_lead from %s', (_which, formId) => {
-  const run = async () => {
+  const run = async (problem = 'Dent') => {
     const copy = parseGlobal('quoteForm', {});
     render(<QuoteForm copy={copy} />);
+    fireEvent.change(screen.getByLabelText(new RegExp(copy.labels.problem)), { target: { value: problem } });
     fireEvent.change(screen.getByPlaceholderText(copy.placeholders.whatsapp), { target: { value: '0871234567' } });
     fireEvent.change(document.querySelector('input[type=file]')!, {
       target: { files: [new File(['x'], 'damage.png', { type: 'image/png' })] },
@@ -250,6 +317,12 @@ describe.each([['QuoteForm', 'quote']] as const)('generate_lead from %s', (_whic
   beforeEach(() => {
     vi.mocked(submitQuoteRequest).mockReset();
     (window as unknown as { dataLayer?: unknown[] }).dataLayer = [];
+  });
+
+  it('sends what the visitor wrote about the damage', async () => {
+    vi.mocked(submitQuoteRequest).mockResolvedValue({} as never);
+    await run('Dent on the rear door');
+    expect(vi.mocked(submitQuoteRequest).mock.calls[0]![0].description).toBe('Dent on the rear door');
   });
 
   it('pushes generate_lead with the posted event id', async () => {
@@ -378,11 +451,11 @@ describe('homepage quote section', () => {
     expect(screen.getByText('Edited badge')).toBeTruthy();
   });
 
-  it('asks only for a WhatsApp number and photos', () => {
+  it('asks for a WhatsApp number, the problem and photos', () => {
     section();
     expect((screen.getByLabelText(new RegExp(copy.labels.whatsapp)) as HTMLInputElement).value).toBe('');
     expect(document.querySelector('input[type=file]')).not.toBeNull();
     expect(document.querySelectorAll('form input:not([type=hidden]):not([type=file])')).toHaveLength(2); // number + honeypot
-    expect(document.querySelector('form textarea')).toBeNull();
+    expect(screen.getByLabelText(new RegExp(copy.labels.problem)).tagName).toBe('TEXTAREA');
   });
 });

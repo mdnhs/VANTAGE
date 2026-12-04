@@ -116,7 +116,7 @@ describe('quote and contact mutations', () => {
   it('does not audit the public submissions', async () => {
     const res = await call('/quotes', undefined, {
       method: 'POST',
-      body: stamped({ phone: '0871234567', photoUrls: [PHOTO] }),
+      body: stamped({ phone: '0871234567', description: 'Dent', photoUrls: [PHOTO] }),
     });
     expect(res.status).toBe(201);
     expect(await rows('quote.create')).toHaveLength(0);

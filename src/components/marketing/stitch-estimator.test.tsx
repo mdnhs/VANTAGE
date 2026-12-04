@@ -19,6 +19,7 @@ describe('StitchEstimator on different pages', () => {
     const copy = parseGlobal('quoteForm', {});
     render(<StitchEstimator copy={copy} heading={parseGlobal('page.home', {}).quoteSection} source={source} />);
     fireEvent.change(screen.getByPlaceholderText(copy.placeholders.whatsapp), { target: { value: '0871234567' } });
+    fireEvent.change(screen.getByPlaceholderText(copy.placeholders.problem), { target: { value: 'Dent' } });
     fireEvent.change(document.querySelector('input[type=file]')!, {
       target: { files: [new File(['x'], 'damage.png', { type: 'image/png' })] },
     });
@@ -42,6 +43,7 @@ describe('StitchEstimator error message', () => {
     const copy = parseGlobal('quoteForm', {});
     render(<StitchEstimator copy={copy} heading={parseGlobal('page.home', {}).quoteSection} />);
     fireEvent.change(screen.getByPlaceholderText(copy.placeholders.whatsapp), { target: { value: '0871234567' } });
+    fireEvent.change(screen.getByPlaceholderText(copy.placeholders.problem), { target: { value: 'Dent' } });
     fireEvent.change(document.querySelector('input[type=file]')!, {
       target: { files: [new File(['x'], 'damage.png', { type: 'image/png' })] },
     });
