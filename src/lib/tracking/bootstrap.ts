@@ -24,7 +24,8 @@ try{var m=d.cookie.match(new RegExp("(?:^|;\\\\s*)"+C.cookie+"=([^;]*)"));if(m&&
 w.__vantageConsent=s;
 var loaded=false;
 w.__vantageLoadGtm=function(){if(loaded||!C.gtm)return;loaded=true;dl.push({"gtm.start":new Date().getTime(),event:"gtm.js"});var j=d.createElement("script");j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+encodeURIComponent(C.gtm);d.head.appendChild(j)};
-if(s){var g=function(on){return on?"granted":"denied"};gtag("consent","update",{analytics_storage:g(s.analytics),ad_storage:g(s.marketing),ad_user_data:g(s.marketing),ad_personalization:g(s.marketing)});if(s.analytics||s.marketing)w.__vantageLoadGtm()}
+if(s){var g=function(on){return on?"granted":"denied"};gtag("consent","update",{analytics_storage:g(s.analytics),ad_storage:g(s.marketing),ad_user_data:g(s.marketing),ad_personalization:g(s.marketing)})}
+w.__vantageLoadGtm();
 `;
 
 export function bootstrapScript(input: {

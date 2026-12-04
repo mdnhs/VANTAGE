@@ -79,10 +79,14 @@ describe('bootstrap order', () => {
 });
 
 describe('bootstrap consent', () => {
-  it('loads nothing without a choice', () => {
+  it('loads GTM with denied defaults when there is no choice', () => {
     const { window, appended } = run();
     expect(window.__vantageConsent).toBeNull();
-    expect(appended).toEqual([]);
+    expect(appended).toEqual([{ async: true, src: 'https://www.googletagmanager.com/gtm.js?id=GTM-TEST123' }]);
+    expect(window.dataLayer.map(args).find((a) => a[1] === 'default')?.[2]).toMatchObject({
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+    });
     expect(typeof window.__vantageLoadGtm).toBe('function');
   });
 
@@ -110,10 +114,10 @@ describe('bootstrap consent', () => {
     expect(appended).toHaveLength(1);
   });
 
-  it('a stored rejection updates to denied and loads nothing', () => {
+  it('a stored rejection updates to denied and still loads GTM', () => {
     const { window, appended } = run(SCRIPT, { cookie: consent(0, 0) });
     expect(window.__vantageConsent).toEqual({ analytics: false, marketing: false });
-    expect(appended).toEqual([]);
+    expect(appended).toEqual([{ async: true, src: 'https://www.googletagmanager.com/gtm.js?id=GTM-TEST123' }]);
   });
 
   it('ignores a stale revision', () => {
@@ -121,7 +125,7 @@ describe('bootstrap consent', () => {
       cookie: consent(1, 1, { v: 1 }),
     });
     expect(window.__vantageConsent).toBeNull();
-    expect(appended).toEqual([]);
+    expect(appended).toEqual([{ async: true, src: 'https://www.googletagmanager.com/gtm.js?id=GTM-TEST123' }]);
   });
 
   it('survives a broken cookie', () => {

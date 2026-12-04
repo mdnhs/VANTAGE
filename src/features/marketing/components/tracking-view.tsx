@@ -73,7 +73,7 @@ export function TrackingView() {
     <div className='flex flex-col gap-6'>
       <PageHeader
         title='Tracking'
-        description='IDs and switches go live as soon as you save. Nothing loads until a visitor consents.'
+        description='IDs and switches go live as soon as you save. Tag Manager loads with all cookies denied; tracking cookies are set only after a visitor consents.'
       />
       {doc.isError ? (
         <div role='alert' className='flex flex-col items-start gap-3'>
