@@ -29,7 +29,6 @@ export async function queueLeadConversion(input: LeadConversionInput): Promise<'
     if (!input.eventId || !input.sourcePath) return 'skipped';
     const now = input.now ?? new Date();
     const consent = await readConsentSettings();
-    if (!consent.enabled) return 'skipped';
     const choice = readConsent(
       cookieValue(input.cookieHeader, CONSENT_COOKIE),
       { version: consent.version, months: consent.reconsentMonths },

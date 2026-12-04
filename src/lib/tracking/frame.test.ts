@@ -36,12 +36,12 @@ describe('trackingFrame', () => {
     });
   });
 
-  it('is inactive when the banner is off: nothing loads at all', () => {
+  it('turns the banner on by itself when a tracker is set, even with the setting off', () => {
     const frame = trackingFrame({
       ...base,
       consent: { ...consent, enabled: false },
     });
-    expect(frame).toMatchObject({ active: false, gtmId: null, ga4Id: null });
+    expect(frame).toMatchObject({ active: true, gtmId: 'GTM-TEST123', ga4Id: 'G-TEST123' });
   });
 
   it('is inactive with nothing to consent to', () => {
@@ -62,14 +62,15 @@ describe('trackingFrame', () => {
     expect(frame.scripts).toHaveLength(1);
   });
 
-  it('keeps necessary snippets without a banner, drops gated ones and disabled ones', () => {
+  it('keeps necessary snippets without a banner and drops disabled ones', () => {
     const frame = trackingFrame({
       ...base,
-      consent: { ...consent, enabled: false },
+      tracking: { gtmId: null, ga4Id: null, pixelId: null },
       scripts: ScriptsGlobal.parse({
-        snippets: [snippet('necessary'), snippet('marketing'), snippet('necessary', false)],
+        snippets: [snippet('necessary'), snippet('necessary', false)],
       }),
     });
+    expect(frame.active).toBe(false);
     expect(frame.scripts.map((s) => s.category)).toEqual(['necessary']);
   });
 

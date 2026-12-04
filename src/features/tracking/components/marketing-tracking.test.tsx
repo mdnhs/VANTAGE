@@ -45,11 +45,6 @@ describe('MarketingTracking renders null when inactive', () => {
     expect(await CookieSettingsSlot()).toBeNull();
   });
 
-  it('for a tracker enabled with the banner off', async () => {
-    state.tracking = { gtmId: 'GTM-TEST123', ga4Id: null, pixelId: '1234567890' };
-    expect(await MarketingTracking()).toBeNull();
-    expect(await CookieSettingsSlot()).toBeNull();
-  });
 });
 
 describe('MarketingTracking when active', () => {

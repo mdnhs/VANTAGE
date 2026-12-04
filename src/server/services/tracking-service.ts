@@ -100,7 +100,6 @@ function channelStatus(t: TrackingValue, bannerOn: boolean) {
 export async function getTrackingAdmin() {
   const row = await settingsRepository.get(KEY);
   const t = parseTracking(row?.value);
-  const consent = await readConsentSettings();
   const [failure] = await db
     .select({ at: auditLogs.createdAt, summary: auditLogs.summary })
     .from(auditLogs)
@@ -114,7 +113,8 @@ export async function getTrackingAdmin() {
     value,
     capiToken: { configured: Boolean(capiTokenEncrypted), readable: readable(capiTokenEncrypted) },
     keyAvailable: secretsAvailable(),
-    status: channelStatus(t, consent.enabled),
+    // The banner switches on by itself once a tracker is configured (see lib/tracking/frame.ts).
+    status: channelStatus(t, true),
     lastCapiFailure: failure ? { at: failure.at.toISOString(), summary: failure.summary } : null,
   };
 }

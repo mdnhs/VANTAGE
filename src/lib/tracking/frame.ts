@@ -40,7 +40,9 @@ export function trackingFrame(input: {
   }
   const runnable = input.scriptsDisabled ? [] : input.scripts.snippets.filter((s) => s.enabled);
   const gated = runnable.some((s) => s.category !== 'necessary');
-  const active = consent.enabled && Boolean(tracking.gtmId || tracking.pixelId || gated);
+  // Adding a tracker switches the banner on by itself: the `consent.enabled` setting no longer
+  // decides whether visitors can be asked, only whether anything needs asking.
+  const active = Boolean(tracking.gtmId || tracking.pixelId || gated);
   return {
     active,
     policy: { version: consent.version, months: consent.reconsentMonths },
