@@ -7,10 +7,6 @@ import { scriptJson } from './script-json';
 // runs at parse time, before hydration and before GTM could ever load. Its
 // cookie and sanitising rules mirror lib/tracking/{consent,sanitize}.ts;
 // bootstrap.test.ts executes it against the same fixtures.
-//
-// Outside Europe (judged by the browser's time zone; unknown counts as Europe) a visitor with
-// no stored choice is treated as granted, so tracking is on before any click. The banner still
-// shows and a choice made there overrides it.
 const BODY = `
 var dl=w.dataLayer=w.dataLayer||[];
 function gtag(){dl.push(arguments)}
@@ -25,7 +21,6 @@ dl.push({page:{location:clean(l.href),path:hit(l.pathname,1,l.pathname),title:hi
 if(C.ga4)dl.push({ga4_measurement_id:C.ga4});
 var s=null;
 try{var m=d.cookie.match(new RegExp("(?:^|;\\\\s*)"+C.cookie+"=([^;]*)"));if(m&&m[1].length<=300){var v=JSON.parse(decodeURIComponent(m[1]));if(v&&typeof v==="object"&&typeof v.id==="string"&&v.id.length>0&&v.id.length<=64&&v.v===C.version&&typeof v.ts==="number"&&v.ts%1===0&&(v.a===0||v.a===1)&&(v.m===0||v.m===1)){var age=Date.now()-v.ts*1000;if(age>=-300000&&age<=C.maxAgeMs)s={analytics:v.a===1,marketing:v.m===1}}}}catch(e){}
-if(!s){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}if(tz&&!new RegExp("^(Europe|Atlantic|Arctic)/|^Africa/Ceuta$|^Asia/(Nicosia|Famagusta)$").test(tz))s={analytics:true,marketing:true}}
 w.__vantageConsent=s;
 var loaded=false;
 w.__vantageLoadGtm=function(){if(loaded||!C.gtm)return;loaded=true;dl.push({"gtm.start":new Date().getTime(),event:"gtm.js"});var j=d.createElement("script");j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+encodeURIComponent(C.gtm);d.head.appendChild(j)};
