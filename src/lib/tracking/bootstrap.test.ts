@@ -27,6 +27,7 @@ function run(
     href = 'https://site.ie/contact?topic=repair',
     referrer = '',
     title = 'Contact | Vantage Autobody',
+    timeZone = null as string | null,
   } = {},
 ): Run {
   const appended: Run['appended'] = [];
@@ -50,6 +51,8 @@ function run(
     RegExp,
     encodeURIComponent,
     decodeURIComponent,
+    // A new vm context has its own Intl, so pin the zone: unset means an unknown zone.
+    Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: timeZone ?? '' }) }) },
   });
   return { window, appended };
 }
@@ -233,5 +236,27 @@ describe('bootstrap safety (Review Focus 4)', () => {
     expect(window.dataLayer).not.toContainEqual({
       ga4_measurement_id: 'g-lower',
     });
+  });
+});
+
+describe('bootstrap outside Europe', () => {
+  it('grants consent and loads GTM for a visitor in Dhaka with no choice', () => {
+    const { window, appended } = run(SCRIPT, { timeZone: 'Asia/Dhaka' });
+    expect(window.__vantageConsent).toEqual({ analytics: true, marketing: true });
+    const update = window.dataLayer.map(args).find((a) => a[1] === 'update');
+    expect(update?.[2]).toMatchObject({ analytics_storage: 'granted', ad_storage: 'granted' });
+    expect(appended).toHaveLength(1);
+  });
+
+  it('keeps European, Irish and unknown time zones denied', () => {
+    for (const timeZone of ['Europe/Dublin', 'Europe/London', 'Atlantic/Canary', 'Asia/Nicosia']) {
+      expect(run(SCRIPT, { timeZone }).window.__vantageConsent).toBeNull();
+    }
+    expect(run(SCRIPT).window.__vantageConsent).toBeNull();
+  });
+
+  it('a stored rejection beats the implied grant', () => {
+    const { window } = run(SCRIPT, { cookie: consent(0, 0), timeZone: 'Asia/Dhaka' });
+    expect(window.__vantageConsent).toEqual({ analytics: false, marketing: false });
   });
 });
