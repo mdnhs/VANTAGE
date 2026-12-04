@@ -5,6 +5,8 @@ export const MARKETING_FIELD_UI = {
   consent: {
     enabled: {
       label: 'Show the consent banner',
+      description:
+        'Shows by itself whenever Tag Manager, a Meta Pixel or a cookie-gated snippet is set, whatever this switch says. It only matters for a site with no trackers.',
       section: 'Banner',
       sectionDescription: 'What visitors see first, at the bottom of every page.',
     },
