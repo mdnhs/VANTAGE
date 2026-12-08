@@ -618,6 +618,12 @@ export const GLOBAL_FIELD_UI: Partial<Record<EditableGlobalKey, FieldOverrides>>
     },
     videoEnabled: { label: 'Play the video instead of the photo' },
   },
+  'page.gallery': {
+    eyebrow: BADGE,
+    line1: { label: 'Title — line 1', description: 'White.' },
+    accent: { label: 'Title — line 2', description: 'Red.' },
+    subtext: SUBTEXT,
+  },
   'page.contact': {
     hero: {
       label: 'Top banner',

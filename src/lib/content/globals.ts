@@ -739,6 +739,14 @@ export const ProcessPageGlobal = z.object({
   videoEnabled: z.boolean().default(false),
 });
 
+// The text at the top of the public Gallery page. The photos and videos are managed separately.
+export const GalleryPageGlobal = z.object({
+  eyebrow: s(200, 'Gallery'),
+  line1: s(100, 'From Our'),
+  accent: s(100, 'Workshop.'),
+  subtext: s(2000, 'Photos and videos of the cars, the craft and the people behind every repair.'),
+});
+
 export const ContactPageGlobal = z.object({
   // Background media like the homepage banner; the banner stays plain dark until one is added.
   hero: z
@@ -793,6 +801,7 @@ export const GLOBALS = {
   'page.insurance': InsurancePageGlobal,
   'page.about': AboutPageGlobal,
   'page.process': ProcessPageGlobal,
+  'page.gallery': GalleryPageGlobal,
   'page.contact': ContactPageGlobal,
   'page.get-a-quote': QuotePageGlobal,
   ...MARKETING_GLOBALS,
@@ -820,6 +829,7 @@ export const PUBLIC_GLOBAL_KEYS = [
   'page.about',
   'page.process',
   'page.contact',
+  'page.gallery',
   'page.get-a-quote',
   ...MARKETING_PUBLIC_KEYS,
   ...SEO_PAGE_KEYS,

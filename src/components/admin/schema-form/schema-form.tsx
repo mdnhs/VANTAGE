@@ -48,6 +48,7 @@ export function SchemaForm<S extends z.ZodObject>({
   onValuesChange,
   readOnly = false,
   sectionTabs = false,
+  onlyFields,
   leafTitle,
   toolbar,
   disabled = false,
@@ -66,6 +67,8 @@ export function SchemaForm<S extends z.ZodObject>({
   // stays mounted, so a field on a hidden tab still validates, and a failed save opens the tab of
   // the first error and marks each tab that has one.
   sectionTabs?: boolean;
+  // Show only these top-level fields. The rest keep their saved values and are saved unchanged.
+  onlyFields?: readonly string[];
   // Title of the card drawn around top-level fields that sit outside any group or section.
   // Left out, those fields render without a card.
   leafTitle?: string;
@@ -80,7 +83,12 @@ export function SchemaForm<S extends z.ZodObject>({
   // so neither recomputes the JSON Schema or resubscribes every render.
   const overridesKey = JSON.stringify(overrides ?? {});
   const formId = useId();
-  const fields = useMemo(() => toFields(schema, JSON.parse(overridesKey) as FieldOverrides), [schema, overridesKey]);
+  const onlyKey = JSON.stringify(onlyFields ?? null);
+  const fields = useMemo(() => {
+    const all = toFields(schema, JSON.parse(overridesKey) as FieldOverrides);
+    const only = JSON.parse(onlyKey) as string[] | null;
+    return only ? all.filter((field) => only.includes(field.name)) : all;
+  }, [schema, overridesKey, onlyKey]);
   const blocks = useMemo(() => groupBySection(fields), [fields]);
   const sectioned = blocks.filter((block) => block.section);
   const tabbed = sectionTabs && sectioned.length > 1;

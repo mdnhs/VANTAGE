@@ -28,6 +28,7 @@ describe('globals schemas', () => {
         'page.about',
         'page.process',
         'page.contact',
+        'page.gallery',
         'page.get-a-quote',
         'consent',
         'scripts',

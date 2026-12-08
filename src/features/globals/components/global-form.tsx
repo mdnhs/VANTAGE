@@ -24,12 +24,15 @@ export function GlobalForm({
   settingKey,
   onValuesChange,
   stacked = false,
+  onlyFields,
 }: {
   settingKey: EditableGlobalKey;
   // Single-key editors only: live values for previews.
   onValuesChange?: (values: unknown) => void;
   // Sections as cards one under another (short forms beside a preview) rather than tabs.
   stacked?: boolean;
+  // Show only these top-level fields of the document.
+  onlyFields?: readonly string[];
 }) {
   const doc = useGlobal(settingKey);
   const { save } = useSaveGlobal(settingKey);
@@ -86,6 +89,7 @@ export function GlobalForm({
         }
         // Forms with sections (the footer) show them as horizontal tabs.
         sectionTabs={!stacked}
+        onlyFields={onlyFields}
         onValuesChange={onValuesChange}
         onSubmit={async (next) => {
           setConflict(false);

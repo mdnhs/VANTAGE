@@ -17,13 +17,12 @@ export const instant = false;
 export default async function ContactPageContentPage() {
   const actor = await requirePermission(permissionFor('/dashboard/website/contact-page'));
   const seo = seoTab(actor, 'contact');
-  if (seo.length === 0) return <GlobalEditor title='Contact page' keys={['page.contact']} />;
 
   return (
     <div className='flex flex-col gap-6'>
       <PageHeader
         title='Contact page'
-        description='Banner copy and background (edits show in a live preview and go live when you publish), plus how the page appears in search results and when shared. Phone, email and address are under Settings > Contact.'
+        description='Everything on the public Contact page: the banner, phone, email, address and opening hours, the enquiry form, the wording around them, and how the page appears in search results and when shared.'
       />
       <PageTabs
         tabs={[
@@ -31,6 +30,28 @@ export default async function ContactPageContentPage() {
             value: 'content',
             label: 'Page text',
             content: <GlobalEditor title='Contact page' keys={['page.contact']} embedded />,
+          },
+          {
+            value: 'details',
+            label: 'Phone, address & hours',
+            content: <GlobalEditor title='Contact & workshop' keys={['contact']} embedded />,
+          },
+          {
+            value: 'form',
+            label: 'Contact form',
+            content: <GlobalEditor title='Contact form' keys={['contactForm']} embedded />,
+          },
+          {
+            value: 'labels',
+            label: 'Info cards & map text',
+            content: (
+              <GlobalEditor
+                title='Contact page wording'
+                keys={['microcopy']}
+                onlyFields={['contactInfo', 'visitUs']}
+                embedded
+              />
+            ),
           },
           ...seo,
         ]}

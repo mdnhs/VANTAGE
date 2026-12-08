@@ -33,6 +33,7 @@ const GROUP: Record<GlobalKey, Group> = {
   'page.about': 'page',
   'page.process': 'page',
   'page.contact': 'page',
+  'page.gallery': 'page',
   'page.get-a-quote': 'page',
   consent: 'tracking',
   scripts: 'code',
