@@ -69,7 +69,7 @@ export function GlobalForm({
       ) : null}
       {/* Read-only for roles that can read but not update; the API still refuses their PUT. */}
       <SchemaForm
-        key={version}
+        key={`${settingKey}:${version}`}
         schema={GLOBALS[settingKey]}
         overrides={GLOBAL_FIELD_UI[settingKey]}
         defaultValues={value as never}

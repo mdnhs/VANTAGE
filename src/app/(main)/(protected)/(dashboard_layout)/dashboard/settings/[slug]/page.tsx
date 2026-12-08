@@ -34,7 +34,7 @@ export default async function SettingsSlugPage({ params }: { params: Promise<Par
   await requirePermission(link.permission, path);
   return (
     <>
-      <GlobalEditor title={link.label} keys={SETTINGS_PAGES[slug]} />
+      <GlobalEditor key={slug} title={link.label} keys={SETTINGS_PAGES[slug]} />
       {slug === 'notifications' ? <NotificationsTestEmail /> : null}
       {slug === 'live-chat-ai' ? <SupportKnowledgeSync /> : null}
     </>
