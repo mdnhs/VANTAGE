@@ -140,3 +140,43 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Form fields look the same across the admin: quiet at rest, outlined on hover, white while
+   typing. Unlayered on purpose, so it wins over the shared components' own utilities. */
+:root:has([data-admin-root])
+  :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], [data-slot='input-group']) {
+  border-color: var(--border);
+  background-color: color-mix(in srgb, var(--muted) 40%, transparent);
+}
+
+:root:has([data-admin-root])
+  :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], [data-slot='input-group']):hover {
+  border-color: var(--input);
+}
+
+:root:has([data-admin-root])
+  :is(
+    [data-slot='input']:focus-visible,
+    [data-slot='textarea']:focus-visible,
+    [data-slot='select-trigger']:focus-visible,
+    [data-slot='input-group']:focus-within
+  ) {
+  border-color: var(--ring);
+  background-color: var(--card);
+}
+
+:root:has([data-admin-root])
+  :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'])[aria-invalid='true'],
+:root:has([data-admin-root]) [data-slot='input-group']:has([aria-invalid='true']) {
+  border-color: var(--destructive);
+}
+
+/* Default-height fields are 2.5rem; a field given h-7 (or h-8 on a toolbar select) stays compact. */
+:root:has([data-admin-root])
+  :is(
+    [data-slot='input'].h-8,
+    [data-slot='input-group'].h-8,
+    [data-slot='select-trigger'][data-size='default']:not(.h-7, .h-8)
+  ) {
+  height: 2.5rem;
+}

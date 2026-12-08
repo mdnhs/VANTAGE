@@ -3,7 +3,7 @@ import { requirePermission } from '@/server/lib/auth/session';
 import { permissionFor } from '@/lib/admin/route-permissions';
 import { notFound } from 'next/navigation';
 import { quoteRequestService } from '@/server/services/quote-request-service';
-import { QuoteDetailView } from '@/features/quote-requests/components/detail/quote-detail-view';
+import { QuoteInboxDetail } from '@/features/quote-requests/components/inbox/quote-inbox-detail';
 
 export const metadata: Metadata = {
   title: 'Quote Request Details',
@@ -22,5 +22,5 @@ export default async function QuoteDetailPage({ params }: QuoteDetailPageProps) 
   const quote = await quoteRequestService.byId(id);
   if (!quote) notFound();
 
-  return <QuoteDetailView quote={quote} />;
+  return <QuoteInboxDetail key={quote.id} quote={quote} standalone />;
 }

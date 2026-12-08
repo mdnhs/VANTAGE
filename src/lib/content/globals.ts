@@ -217,12 +217,14 @@ export const QuoteFormGlobal = z.object({
   labels: z
     .object({
       whatsapp: s(40, 'Your WhatsApp Number'),
-      photos: s(80, 'Upload Damage Photos (Up to 4 Angles)'),
+      photos: s(80, 'Upload Damage Photos (Optional, Up to 4)'),
+      problem: s(60, 'Describe the Damage'),
     })
     .prefault({}),
   placeholders: z
     .object({
       whatsapp: s(60, '+353 87 123 4567'),
+      problem: s(160, 'e.g. Dent and scratches on the rear door'),
     })
     .prefault({}),
   hints: z
@@ -237,7 +239,7 @@ export const QuoteFormGlobal = z.object({
       submit: s(60, 'Send my free quote request'),
       submitting: s(60, 'Submitting request…'),
       another: s(60, '← Submit another request'),
-      whatsapp: s(40, 'WhatsApp photos'),
+      whatsapp: s(40, 'Send via WhatsApp'),
     })
     .prefault({}),
   responseTime: s(80, 'Average response time: 48 minutes'),
@@ -257,13 +259,14 @@ export const QuoteFormGlobal = z.object({
       // {phone} is replaced.
       body: s(
         400,
-        'Thank you! Our master technicians have your photos. We will message you on WhatsApp at {phone} within 48 minutes with your estimate.',
+        'Thank you! Our master technicians have your request. We will message you on WhatsApp at {phone} within 48 minutes with your estimate.',
       ),
     })
     .prefault({}),
   errors: z
     .object({
-      required: s(160, 'Please add your WhatsApp number and at least one photo.'),
+      required: s(160, 'Please add your WhatsApp number and describe the damage.'),
+      photos: s(160, 'Those photos could not be read. Try other ones, or remove them.'),
       generic: s(160, 'Failed to submit quote request. Please try again.'),
     })
     .prefault({}),

@@ -14,10 +14,10 @@ const post = (path: string, body: unknown, cookie?: string) =>
     body: JSON.stringify(stamped(body)),
   });
 
-// The public form sends a WhatsApp number and at least one photo; the admin endpoint also takes a name and email.
+// The public form sends a WhatsApp number and the problem, with photos if the visitor has them; the admin endpoint also takes a name and email.
 const PHOTO =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-const base = { name: 'Pat', email: 'pat@example.com', phone: '0871234567', photoUrls: [PHOTO] };
+const base = { name: 'Pat', email: 'pat@example.com', phone: '0871234567', description: 'Dent', photoUrls: [PHOTO] };
 
 describe('public quote form', () => {
   beforeEach(async () => {
@@ -45,6 +45,20 @@ describe('public quote form', () => {
       adminNotes: null,
     });
     expect(row!.estimatedCost).toBeNull();
+  });
+
+  it('takes a request with no photo', async () => {
+    const res = await post('/quotes', { phone: base.phone, description: 'Dent' });
+    expect(res.status).toBe(201);
+    const [row] = await db.select().from(quoteRequests);
+    expect(row).toMatchObject({ phone: base.phone, description: 'Dent', status: 'new' });
+  });
+
+  it('refuses a request that does not say what the problem is', async () => {
+    for (const description of [undefined, '   ']) {
+      expect((await post('/quotes', { phone: base.phone, description })).status).toBe(422);
+    }
+    expect(await db.select().from(quoteRequests)).toHaveLength(0);
   });
 
   it('POST /quotes/admin needs quote[update]', async () => {

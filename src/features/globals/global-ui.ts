@@ -185,7 +185,7 @@ export const GLOBAL_FIELD_UI: Partial<Record<EditableGlobalKey, FieldOverrides>>
     labels: {
       section: 'Field text',
       sectionDescription:
-        'The labels, example text and hints for the two quote form fields: WhatsApp number and photos.',
+        'The labels, example text and hints for the quote form fields: WhatsApp number, damage description and photos.',
     },
     placeholders: { section: 'Field text' },
     hints: { section: 'Field text' },

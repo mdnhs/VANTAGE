@@ -26,7 +26,7 @@ vi.mock('next/cache', async (importOriginal) => ({
 const PHOTO =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
-const quote = { phone: '0871234567', photoUrls: [PHOTO] };
+const quote = { phone: '0871234567', description: 'Dent', photoUrls: [PHOTO] };
 // A stored row, as the admin sees it: the table still requires a name and an email.
 const quoteRow = { name: 'WhatsApp enquiry', email: '', phone: '0871234567' };
 const contact = { firstName: 'Pat', lastName: 'Q', email: 'pat@example.com', phone: '0871234567', message: 'hi' };

@@ -68,7 +68,7 @@ describe('SMTP not configured', () => {
   it('a public quote still saves and returns 201; nothing is sent, nothing throws', async () => {
     const res = await call('/quotes', undefined, {
       method: 'POST',
-      body: stamped({ phone: '0871234567', photoUrls: [PHOTO] }),
+      body: stamped({ phone: '0871234567', description: 'Dent', photoUrls: [PHOTO] }),
     });
     expect(res.status).toBe(201);
     expect(await db.select().from(quoteRequests)).toHaveLength(1);
@@ -220,7 +220,7 @@ describe('SMTP configured (injected transport)', () => {
     await saveSetting('notifications', { recipients: ['staff@example.com'] });
     const res = await call('/quotes', undefined, {
       method: 'POST',
-      body: stamped({ phone: '0871234567', photoUrls: [PHOTO] }),
+      body: stamped({ phone: '0871234567', description: 'Dent', photoUrls: [PHOTO] }),
     });
     expect(res.status).toBe(201);
     await settleNotifications();

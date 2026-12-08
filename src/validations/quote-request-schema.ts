@@ -76,8 +76,8 @@ export const createQuoteRequestSchema = z.object({
 // assignment, payment, invoice, inspection, cost, notes) are stripped by pick().
 export const publicPhotoUrlsSchema = z.array(photoDataUrlSchema).max(4).optional();
 
-// The public quote form asks for two things only: a WhatsApp number (stored in `phone`) and
-// the damage photos. Everything else is filled server-side or left empty. Admin-only columns
+// The public quote form needs a WhatsApp number (stored in `phone`) and the damage in the
+// visitor's words (`description`); photos are optional. Everything else is filled server-side or left empty. Admin-only columns
 // (status, assignment, payment, invoice, inspection, cost, notes) are never accepted here.
 export const publicQuoteRequestSchema = createQuoteRequestSchema
   .pick({
@@ -85,7 +85,9 @@ export const publicQuoteRequestSchema = createQuoteRequestSchema
     source: true,
   })
   .extend({
-    photoUrls: z.array(photoDataUrlSchema).min(1, 'Add at least one photo').max(4),
+    // The damage in the visitor's words.
+    description: z.string().trim().min(1, 'Describe the damage').max(3000),
+    photoUrls: publicPhotoUrlsSchema,
     eventId: z.uuid().optional(),
     sourcePath: z.string().max(300).optional(),
     // Spam checks: the hidden field and the signed form stamp. Both are stripped before create.

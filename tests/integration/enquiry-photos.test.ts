@@ -35,7 +35,7 @@ const post = (route: string, body: unknown) =>
   });
 const get = (route: string, cookie: string) => api.request(`/api/v1${route}`, { headers: { origin: ORIGIN, cookie } });
 
-const quote = { name: 'Pat', email: 'pat@example.com', phone: '0871234567' };
+const quote = { name: 'Pat', email: 'pat@example.com', phone: '0871234567', description: 'Dent' };
 const contact = { firstName: 'Pat', lastName: 'Q', email: 'pat@example.com', phone: '0871234567', message: 'hi' };
 
 let cookie: string;

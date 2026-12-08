@@ -4,12 +4,15 @@ import { whatsappHref } from '@/features/quote-requests/utils/whatsapp';
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Calendar,
   Car,
   Check,
   ExternalLink,
+  Euro,
+  Hash,
   Mail,
   MessageSquare,
   Phone,
@@ -58,6 +61,8 @@ interface QuoteInboxDetailProps {
   quote: QuoteRequest;
   onCloseMobile?: () => void;
   onDeleted?: (id: string) => void;
+  // Shown as its own page rather than as the reading pane beside the list.
+  standalone?: boolean;
 }
 
 function toDatetimeLocal(isoStr?: string | Date | null): string {
@@ -114,7 +119,55 @@ const PAYMENT_STATUS_CONFIG: Record<PaymentStatus, { label: string; badgeClass: 
   },
 };
 
-export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInboxDetailProps) {
+const CARD = 'flex flex-col gap-4 rounded-xl border border-border/80 bg-card p-4 shadow-xs @lg:p-5';
+
+function Affix({ icon: Icon, children }: { icon: React.ElementType; children: React.ReactNode }) {
+  return (
+    <div className='relative *:data-[slot=input]:pl-9'>
+      <Icon className='pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground' />
+      {children}
+    </div>
+  );
+}
+
+const euro = (n: number) => `€${n.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+function SectionTitle({ icon: Icon, title, hint }: { icon: React.ElementType; title: string; hint: string }) {
+  return (
+    <div className='flex min-w-0 items-center gap-3'>
+      <div className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground'>
+        <Icon className='size-4' />
+      </div>
+      <div className='min-w-0'>
+        <h3 className='text-sm font-semibold text-foreground'>{title}</h3>
+        <p className='text-xs text-muted-foreground'>{hint}</p>
+      </div>
+    </div>
+  );
+}
+
+function Detail({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: React.ElementType;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className='flex min-w-0 gap-2.5'>
+      <Icon className='mt-0.5 size-4 shrink-0 text-muted-foreground' />
+      <div className='min-w-0'>
+        <dt className='text-xs text-muted-foreground'>{label}</dt>
+        <dd className='text-foreground'>{children}</dd>
+      </div>
+    </div>
+  );
+}
+
+export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted, standalone }: QuoteInboxDetailProps) {
+  const router = useRouter();
   const siteName = useSiteName();
   // State initialization
   const [status, setStatus] = useState<QuoteStatus>(quote.status as QuoteStatus);
@@ -213,7 +266,8 @@ export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInbox
     if (window.confirm(`Delete quote request from "${quote.name}"? This cannot be undone.`)) {
       deleteQuote.mutate(quote.id, {
         onSuccess: () => {
-          onDeleted?.(quote.id);
+          if (standalone) router.push(APP_ROUTES.leads.quotes.index);
+          else onDeleted?.(quote.id);
         },
       });
     }
@@ -236,11 +290,31 @@ export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInbox
   const currentAssignedStaff = adminUsers?.find((u) => u.id === assignedUserId) || quote.assignedUser;
 
   return (
-    <div className='@container flex h-full w-full min-w-0 flex-1 flex-col overflow-y-auto bg-background'>
+    <div
+      className={cn(
+        '@container flex w-full min-w-0 flex-col',
+        // The page scrolls as a whole; only the reading pane beside the list scrolls inside itself.
+        standalone ? 'mx-auto max-w-6xl' : 'h-full flex-1 overflow-y-auto bg-background',
+      )}
+    >
       {/* Top Action Toolbar */}
-      <div className='sticky top-0 z-20 flex w-full flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-background/95 px-4 py-2.5 backdrop-blur-xs sm:px-6'>
+      <div
+        className={cn(
+          'flex w-full flex-wrap items-center justify-between gap-2 border-border/70 px-4 py-2.5',
+          standalone ? 'rounded-xl border bg-card shadow-xs' : 'sticky top-0 z-20 border-b bg-background',
+        )}
+      >
         {/* Left: Mobile Back Button & Status Dropdown */}
         <div className='flex items-center gap-2'>
+          {standalone && (
+            <Link
+              href={APP_ROUTES.leads.quotes.index}
+              className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'h-8 gap-1 px-2 text-xs')}
+            >
+              <ArrowLeft className='size-3.5' />
+              <span>All quotes</span>
+            </Link>
+          )}
           {onCloseMobile && (
             <Button
               type='button'
@@ -280,7 +354,7 @@ export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInbox
         </div>
 
         {/* Right: Fast Contact & Actions */}
-        <div className='flex items-center gap-1 sm:gap-1.5'>
+        <div className='flex flex-wrap items-center gap-1.5'>
           {/* WhatsApp Direct */}
           <a
             href={whatsappHref(quote.phone)}
@@ -293,7 +367,7 @@ export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInbox
             )}
           >
             <MessageSquare className='size-3.5' />
-            <span className='hidden sm:inline'>WhatsApp</span>
+            <span className='hidden @xl:inline'>WhatsApp</span>
           </a>
 
           {/* Call Customer */}
@@ -306,7 +380,7 @@ export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInbox
             )}
           >
             <Phone className='size-3.5' />
-            <span className='hidden sm:inline'>Call</span>
+            <span className='hidden @xl:inline'>Call</span>
           </a>
 
           {quote.email && (
@@ -321,22 +395,24 @@ export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInbox
                 )}
               >
                 <Mail className='size-3.5' />
-                <span className='hidden sm:inline'>Email</span>
+                <span className='hidden @xl:inline'>Email</span>
               </a>
             </>
           )}
 
           {/* Full Page Link */}
-          <Link
-            href={APP_ROUTES.leads.quotes.details(quote.id)}
-            title='Open standalone page'
-            className={cn(
-              buttonVariants({ variant: 'ghost', size: 'icon' }),
-              'size-8 text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <ExternalLink className='size-3.5' />
-          </Link>
+          {!standalone && (
+            <Link
+              href={APP_ROUTES.leads.quotes.details(quote.id)}
+              title='Open standalone page'
+              className={cn(
+                buttonVariants({ variant: 'ghost', size: 'icon' }),
+                'size-8 text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <ExternalLink className='size-3.5' />
+            </Link>
+          )}
 
           <SpamActions
             kind='quote'
@@ -362,15 +438,15 @@ export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInbox
       </div>
 
       {/* Main Reading & Management Body */}
-      <div className='flex w-full flex-col gap-6 p-4 sm:p-6 lg:p-8'>
+      <div className={cn('flex w-full flex-col gap-4', standalone ? 'pt-4' : 'p-4')}>
         {quote.status === 'spam' && (
           <div className='rounded-xl bg-danger-soft p-3 text-sm text-danger'>
             Held as spam: {spamReasonLabel(quote.spamReason)}.
           </div>
         )}
-        {/* Email Header: Customer & Meta */}
-        <div className='flex flex-wrap items-start justify-between gap-4 border-b border-border/60 pb-5'>
-          <div className='flex items-start gap-3.5'>
+        {/* Who sent it, and when */}
+        <div className={cn(CARD, 'flex-row items-center')}>
+          <div className='flex min-w-0 items-center gap-3.5'>
             <div
               className={cn(
                 'flex size-12 shrink-0 items-center justify-center rounded-full border text-sm font-bold shadow-xs',
@@ -382,8 +458,7 @@ export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInbox
 
             <div className='flex flex-col gap-1'>
               <div className='flex flex-wrap items-center gap-2'>
-                <h2 className='text-lg font-bold tracking-tight text-foreground sm:text-xl'>{quote.name}</h2>
-                <QuoteStatusBadge status={status} />
+                <h2 className='text-lg font-bold tracking-tight text-foreground @lg:text-xl'>{quote.name}</h2>
                 <QuoteSourceBadge source={quote.source} />
                 <span
                   className={cn(
@@ -396,609 +471,458 @@ export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInbox
                 </span>
               </div>
 
-              <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground'>
-                {quote.email && (
-                  <>
-                    <a href={`mailto:${quote.email}`} className='hover:text-foreground hover:underline'>
-                      {quote.email}
-                    </a>
-                    <span>•</span>
-                  </>
-                )}
-                <a href={`tel:${phoneDigits}`} className='font-mono hover:text-foreground hover:underline'>
-                  {quote.phone}
-                </a>
-              </div>
-
-              <div className='mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground/80'>
+              <div className='flex items-center gap-1.5 text-xs text-muted-foreground'>
                 <Calendar className='size-3 shrink-0' />
                 <span>{formatFullDate(quote.createdAt)}</span>
-                <span>•</span>
-                <span className='capitalize'>Via {quote.source.replace('_', ' ')}</span>
               </div>
-            </div>
-          </div>
-
-          {/* Registration Plate Tag */}
-          {quote.registration && (
-            <div className='flex flex-col items-start sm:items-end'>
-              <span className='inline-flex items-center rounded border border-neutral-300 bg-amber-400 px-3 py-1 font-mono text-sm font-bold tracking-wider text-black uppercase shadow-xs'>
-                {quote.registration}
-              </span>
-              <span className='mt-1 text-[10px] font-medium text-muted-foreground uppercase'>Registration</span>
-            </div>
-          )}
-        </div>
-
-        {/* Row 1: Vehicle & Requested Service Chips */}
-        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3'>
-          {/* Vehicle card */}
-          <div className='flex items-center gap-3 rounded-lg border border-border/70 bg-muted/20 p-3'>
-            <div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground'>
-              <Car className='size-4 text-foreground' />
-            </div>
-            <div className='flex min-w-0 flex-1 flex-col'>
-              <span className='text-[10px] font-semibold text-muted-foreground uppercase'>Vehicle Model</span>
-              <span className='truncate text-xs font-semibold text-foreground'>
-                {[quote.year, quote.make, quote.model].filter(Boolean).join(' ') || 'Not Specified'}
-              </span>
-            </div>
-          </div>
-
-          {/* Service card */}
-          <div className='flex items-center gap-3 rounded-lg border border-border/70 bg-muted/20 p-3'>
-            <div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground'>
-              <Wrench className='size-4 text-red-600' />
-            </div>
-            <div className='flex min-w-0 flex-1 flex-col'>
-              <span className='text-[10px] font-semibold text-muted-foreground uppercase'>Service Required</span>
-              <span className='truncate text-xs font-semibold text-foreground'>
-                {formatServiceType(quote.serviceType)}
-              </span>
-            </div>
-          </div>
-
-          {/* Registration card */}
-          <div className='flex items-center gap-3 rounded-lg border border-border/70 bg-muted/20 p-3 sm:col-span-2 xl:col-span-1'>
-            <div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-muted font-mono text-xs font-bold text-muted-foreground'>
-              IRL
-            </div>
-            <div className='flex min-w-0 flex-1 flex-col'>
-              <span className='text-[10px] font-semibold text-muted-foreground uppercase'>Irish Reg Plate</span>
-              <span className='truncate font-mono text-xs font-bold text-foreground uppercase'>
-                {quote.registration || 'No Plate Entered'}
-              </span>
             </div>
           </div>
         </div>
 
-        {/* Row 2: Customer Address, Assigned Staff & Physical Inspection (Phase 3) */}
-        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3'>
-          {/* Customer Address Card */}
-          <div className='flex flex-col justify-between gap-2.5 rounded-lg border border-border/70 bg-muted/20 p-3'>
-            <div className='flex items-start gap-2.5'>
-              <div className='flex size-8 shrink-0 items-center justify-center rounded-md bg-blue-500/10 text-blue-500'>
-                <MapPin className='size-4' />
-              </div>
-              <div className='flex min-w-0 flex-1 flex-col'>
-                <span className='text-[10px] font-semibold text-muted-foreground uppercase'>Customer Address</span>
-                <span className='text-xs leading-snug font-medium text-foreground'>
-                  {hasAddress ? (
-                    [address || quote.address, city || quote.city, eircode || quote.eircode].filter(Boolean).join(', ')
-                  ) : (
-                    <span className='text-muted-foreground italic'>No address recorded</span>
-                  )}
-                </span>
-                {(eircode || quote.eircode) && (
-                  <span className='mt-0.5 font-mono text-[10px] font-bold text-blue-600 dark:text-blue-400'>
-                    Eircode: {eircode || quote.eircode}
-                  </span>
-                )}
-              </div>
-            </div>
+        <div className='grid grid-cols-1 items-start gap-4 @3xl:grid-cols-[minmax(0,1fr)_17rem]'>
+          {/* What the customer sent */}
+          <section className={cn(CARD, '@container min-w-0')}>
+            <SectionTitle icon={Wrench} title='Enquiry' hint='What the customer sent.' />
 
-            {hasAddress && (
-              <a
-                href={googleMapsUrl}
-                target='_blank'
-                rel='noopener noreferrer'
-                className='inline-flex items-center gap-1.5 self-start rounded border border-border/60 bg-background/80 px-2 py-1 text-[11px] font-medium text-blue-600 transition-colors hover:bg-muted hover:text-blue-500 dark:text-blue-400'
-              >
-                <ExternalLink className='size-3' />
-                <span>Open in Google Maps</span>
-              </a>
-            )}
-          </div>
-
-          {/* Assigned Technician / Staff Card */}
-          <div className='flex flex-col justify-between gap-2.5 rounded-lg border border-border/70 bg-muted/20 p-3'>
-            <div className='flex items-start gap-2.5'>
-              <div className='flex size-8 shrink-0 items-center justify-center rounded-md bg-purple-500/10 text-purple-500'>
-                <UserCheck2 className='size-4' />
-              </div>
-              <div className='flex min-w-0 flex-1 flex-col'>
-                <span className='text-[10px] font-semibold text-muted-foreground uppercase'>Assigned Staff</span>
-                <span className='truncate text-xs font-semibold text-foreground'>
-                  {currentAssignedStaff?.name || 'Unassigned (General Pool)'}
-                </span>
-                {currentAssignedStaff?.email && (
-                  <span className='truncate text-[11px] text-muted-foreground'>{currentAssignedStaff.email}</span>
-                )}
-              </div>
-            </div>
-
-            <Select
-              value={assignedUserId}
-              onValueChange={(val) => {
-                if (val) handleStaffChange(val);
-              }}
-            >
-              <SelectTrigger className='h-7 w-full bg-background/70 text-[11px]'>
-                <SelectValue placeholder='Reassign staff…' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='unassigned' className='text-xs'>
-                  <span className='text-muted-foreground italic'>Unassigned (Workshop Pool)</span>
-                </SelectItem>
-                {adminUsers?.map((user) => (
-                  <SelectItem key={user.id} value={user.id} className='text-xs'>
-                    <span className='font-medium'>{user.name}</span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Scheduled Physical Inspection Card */}
-          <div className='flex flex-col justify-between gap-2.5 rounded-lg border border-border/70 bg-muted/20 p-3 sm:col-span-2 xl:col-span-1'>
-            <div className='flex items-start gap-2.5'>
-              <div className='flex size-8 shrink-0 items-center justify-center rounded-md bg-amber-500/10 text-amber-500'>
-                <CalendarClock className='size-4' />
-              </div>
-              <div className='flex min-w-0 flex-1 flex-col'>
-                <span className='text-[10px] font-semibold text-muted-foreground uppercase'>Physical Inspection</span>
-                <span className='text-xs font-semibold text-foreground'>
-                  {inspectionDate ? (
-                    formatReadableDateTime(inspectionDate)
-                  ) : (
-                    <span className='text-muted-foreground italic'>Not scheduled</span>
-                  )}
-                </span>
-                {inspectionDate && (
-                  <span className='text-[10px] font-medium text-amber-600 dark:text-amber-400'>
-                    Customer booking confirmed
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className='flex items-center gap-1.5'>
-              <Input
-                type='datetime-local'
-                value={inspectionDate}
-                onChange={(e) => handleInspectionChange(e.target.value)}
-                className='h-7 min-w-0 flex-1 bg-background/70 font-mono text-[11px]'
-              />
-              {inspectionDate && (
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='sm'
-                  onClick={() => handleInspectionChange('')}
-                  className='h-7 px-2 text-[10px] text-muted-foreground hover:text-destructive'
-                  title='Clear scheduled inspection'
-                >
-                  Clear
-                </Button>
+            <p className='rounded-lg bg-muted/40 p-4 text-sm leading-relaxed whitespace-pre-wrap text-foreground'>
+              {quote.description || (
+                <span className='text-muted-foreground italic'>No damage notes were written by the customer.</span>
               )}
-            </div>
-          </div>
-        </div>
+            </p>
 
-        {/* Customer Message (The "Email Body") */}
-        <div className='flex flex-col gap-2'>
-          <span className='text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
-            Customer Damage Description
-          </span>
-          <div className='rounded-xl border border-border/70 bg-card/60 p-4 text-sm leading-relaxed whitespace-pre-wrap text-foreground sm:p-5'>
-            {quote.description ? (
-              quote.description
-            ) : (
-              <span className='text-muted-foreground italic'>
-                No specific damage notes were written by the customer.
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Attachments: Customer Photos */}
-        {quote.photos.length > 0 && (
-          <div className='flex flex-col gap-2.5'>
-            <div className='flex items-center justify-between'>
-              <span className='text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
-                Attached Damage Photos ({quote.photos.length})
-              </span>
-              <span className='text-[11px] text-muted-foreground'>Click to expand full resolution</span>
-            </div>
-
-            <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4'>
-              {quote.photos.map(({ url }, idx) => (
-                <button
-                  key={idx}
-                  type='button'
-                  onClick={() => setSelectedPhoto(url)}
-                  className='group relative aspect-4/3 overflow-hidden rounded-lg border border-border bg-black text-left shadow-2xs transition-all hover:border-red-500/50 hover:shadow-xs'
-                >
-                  <Image
-                    src={url}
-                    alt={`Damage image ${idx + 1}`}
-                    fill
-                    sizes='(max-width: 768px) 50vw, 25vw'
-                    className='object-cover transition-transform duration-300 group-hover:scale-105'
-                  />
-                  <div className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100'>
-                    <ExternalLink className='size-4 text-white' />
-                  </div>
-                  <span className='absolute bottom-1.5 left-1.5 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-white/90'>
-                    #{idx + 1}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Milestone 5: Handover, Invoicing & Payment Tracking Section */}
-        <div className='flex flex-col gap-4 rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-5'>
-          <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3'>
-            <div className='flex items-center gap-2.5'>
-              <div className='flex size-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500'>
-                <Receipt className='size-4' />
-              </div>
-              <div>
-                <h3 className='text-xs font-bold tracking-wider text-foreground uppercase'>
-                  Milestone 5: Handover, Invoicing &amp; Payment Settlement
-                </h3>
-                <p className='text-[11px] text-muted-foreground'>
-                  Track invoice numbers, settlement breakdown, payment methods, and vehicle handover.
-                </p>
-              </div>
-            </div>
-
-            <div className='flex items-center gap-2'>
-              {!isSettled && (
-                <Button
-                  type='button'
-                  variant='outline'
-                  size='sm'
-                  onClick={handleMarkPaidInFull}
-                  disabled={updateQuote.isPending || !estimatedCost}
-                  className='h-7 gap-1 border-emerald-500/30 text-[11px] text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400'
-                >
-                  <CheckCircle2 className='size-3' />
-                  <span>Mark Paid in Full</span>
-                </Button>
-              )}
-              {status !== 'completed' && (
-                <Button
-                  type='button'
-                  variant='outline'
-                  size='sm'
-                  onClick={handleMarkHandedOver}
-                  disabled={updateQuote.isPending}
-                  className='h-7 gap-1 border-blue-500/30 text-[11px] text-blue-600 hover:bg-blue-500/10 dark:text-blue-400'
-                >
-                  <Check className='size-3' />
-                  <span>Mark Handed Over</span>
-                </Button>
-              )}
-            </div>
-          </div>
-
-          {/* Financial Breakdown Metric Cards */}
-          <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
-            {/* Total Estimated Cost */}
-            <div className='flex flex-col gap-1 rounded-lg border border-border/70 bg-muted/20 p-3'>
-              <span className='text-[10px] font-semibold text-muted-foreground uppercase'>Total Quote / Cost</span>
-              <span className='font-mono text-lg font-bold text-foreground'>
-                €{totalCostNum.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-
-            {/* Paid Amount */}
-            <div className='flex flex-col gap-1 rounded-lg border border-border/70 bg-muted/20 p-3'>
-              <span className='text-[10px] font-semibold text-muted-foreground uppercase'>Amount Paid</span>
-              <span className='font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400'>
-                €{paidAmountNum.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-
-            {/* Balance Due */}
-            <div className='flex flex-col gap-1 rounded-lg border border-border/70 bg-muted/20 p-3'>
-              <span className='text-[10px] font-semibold text-muted-foreground uppercase'>Balance Due</span>
-              <div className='flex items-center gap-2'>
-                <span
-                  className={cn(
-                    'font-mono text-lg font-bold',
-                    isSettled
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : balanceDue > 0
-                        ? 'text-red-500 dark:text-red-400'
-                        : 'text-foreground',
-                  )}
-                >
-                  €{balanceDue.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
-                {isSettled && (
-                  <span className='rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-500'>
-                    Settled
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Invoicing, Method & Settlement Fields */}
-          <div className='grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2 lg:grid-cols-4'>
-            {/* Payment Status */}
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='detail-paymentStatus' className='text-xs font-medium'>
-                Payment Status
-              </Label>
-              <Select
-                value={paymentStatus}
-                onValueChange={(val) => {
-                  if (val) setPaymentStatus(val as PaymentStatus);
-                }}
-              >
-                <SelectTrigger id='detail-paymentStatus' className='h-8 text-xs'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_STATUSES.map((ps) => (
-                    <SelectItem key={ps} value={ps} className='text-xs'>
-                      <span className='flex items-center gap-1.5'>
-                        <span className={cn('size-1.5 rounded-full', PAYMENT_STATUS_CONFIG[ps]?.dotClass)} />
-                        {PAYMENT_STATUS_CONFIG[ps]?.label ?? ps}
+            {quote.photos.length > 0 && (
+              <div className='flex flex-col gap-2.5'>
+                <div className='flex flex-wrap items-center justify-between gap-1'>
+                  <span className='text-xs font-semibold text-foreground'>Photos ({quote.photos.length})</span>
+                  <span className='text-xs text-muted-foreground'>Click a photo to enlarge</span>
+                </div>
+                <div className='grid grid-cols-2 gap-3 @md:grid-cols-3 @2xl:grid-cols-4'>
+                  {quote.photos.map(({ url }, idx) => (
+                    <button
+                      key={idx}
+                      type='button'
+                      onClick={() => setSelectedPhoto(url)}
+                      className='group relative aspect-4/3 overflow-hidden rounded-lg border border-border bg-black transition-colors hover:border-red-500/50'
+                    >
+                      <Image
+                        src={url}
+                        alt={`Damage image ${idx + 1}`}
+                        fill
+                        sizes='(max-width: 768px) 50vw, 25vw'
+                        className='object-cover transition-transform duration-300 group-hover:scale-105'
+                      />
+                      <span className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100'>
+                        <ExternalLink className='size-4 text-white' />
                       </span>
-                    </SelectItem>
+                    </button>
                   ))}
-                </SelectContent>
-              </Select>
-            </div>
+                </div>
+              </div>
+            )}
+          </section>
 
-            {/* Paid Amount Input */}
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='detail-paidAmount' className='text-xs font-medium'>
-                Paid Amount (€ EUR)
-              </Label>
-              <Input
-                id='detail-paidAmount'
-                type='number'
-                step='0.01'
-                min='0'
-                placeholder='0.00'
-                value={paidAmount}
-                onChange={(e) => setPaidAmount(e.target.value)}
-                className='h-8 font-mono text-xs'
-              />
-            </div>
+          {/* Side column on a wide page; sits under the enquiry when narrow */}
+          <aside className='flex min-w-0 flex-col gap-4 @3xl:sticky @3xl:top-0 @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1'>
+            <section className={CARD}>
+              <h3 className='text-sm font-semibold text-foreground'>Customer</h3>
+              <dl className='flex flex-col gap-3 text-sm'>
+                <Detail icon={Phone} label='Phone'>
+                  <a href={`tel:${phoneDigits}`} className='font-mono hover:underline'>
+                    {quote.phone}
+                  </a>
+                </Detail>
+                {quote.email && (
+                  <Detail icon={Mail} label='Email'>
+                    <a href={`mailto:${quote.email}`} className='break-all hover:underline'>
+                      {quote.email}
+                    </a>
+                  </Detail>
+                )}
+                {(quote.registration || quote.make || quote.model || quote.year) && (
+                  <Detail icon={Car} label='Vehicle'>
+                    {[quote.year, quote.make, quote.model].filter(Boolean).join(' ')}
+                    {quote.registration && (
+                      <span className='mt-1 block w-fit rounded border border-neutral-300 bg-amber-400 px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-black uppercase'>
+                        {quote.registration}
+                      </span>
+                    )}
+                  </Detail>
+                )}
+                {quote.serviceType && (
+                  <Detail icon={Wrench} label='Service'>
+                    {formatServiceType(quote.serviceType)}
+                  </Detail>
+                )}
+                <Detail icon={MapPin} label='Address'>
+                  {hasAddress ? (
+                    <>
+                      <span className='block'>
+                        {[address || quote.address, city || quote.city, eircode || quote.eircode]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </span>
+                      <a
+                        href={googleMapsUrl}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        className='inline-flex items-center gap-1 text-xs text-blue-600 hover:underline dark:text-blue-400'
+                      >
+                        <ExternalLink className='size-3' />
+                        Open in Google Maps
+                      </a>
+                    </>
+                  ) : (
+                    <span className='text-muted-foreground'>Not recorded</span>
+                  )}
+                </Detail>
+              </dl>
+            </section>
 
-            {/* Payment Method */}
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='detail-paymentMethod' className='text-xs font-medium'>
-                Payment Method
-              </Label>
-              <Select
-                value={paymentMethod}
-                onValueChange={(val) => {
-                  if (val) setPaymentMethod(val as PaymentMethod);
-                }}
-              >
-                <SelectTrigger id='detail-paymentMethod' className='h-8 text-xs'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_METHODS.map((pm) => {
-                    const Icon = PAYMENT_METHOD_ICONS[pm];
-                    return (
-                      <SelectItem key={pm} value={pm} className='text-xs'>
-                        <span className='flex items-center gap-1.5'>
-                          <Icon className='size-3 text-muted-foreground' />
-                          {PAYMENT_METHOD_LABELS[pm] ?? pm}
-                        </span>
+            <section className={CARD}>
+              <h3 className='text-sm font-semibold text-foreground'>Workshop</h3>
+
+              <div className='flex flex-col gap-1.5'>
+                <Label className='text-xs'>
+                  <UserCheck2 className='size-3.5 text-muted-foreground' />
+                  Assigned staff
+                </Label>
+                <Select
+                  value={assignedUserId}
+                  onValueChange={(val) => {
+                    if (val) handleStaffChange(val);
+                  }}
+                >
+                  <SelectTrigger aria-label='Assigned staff' className='w-full'>
+                    <SelectValue>{currentAssignedStaff?.name ?? 'Unassigned'}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='unassigned' className='text-xs'>
+                      <span className='text-muted-foreground italic'>Unassigned (Workshop Pool)</span>
+                    </SelectItem>
+                    {adminUsers?.map((user) => (
+                      <SelectItem key={user.id} value={user.id} className='text-xs'>
+                        <span className='font-medium'>{user.name}</span>
                       </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Invoice Number */}
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='detail-invoiceNumber' className='text-xs font-medium'>
-                Invoice Number
-              </Label>
-              <Input
-                id='detail-invoiceNumber'
-                placeholder='e.g. INV-2026-001'
-                value={invoiceNumber}
-                onChange={(e) => setInvoiceNumber(e.target.value)}
-                className='h-8 font-mono text-xs uppercase'
-              />
-            </div>
-          </div>
-
-          {/* Handover Date & Time */}
-          <div className='grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2'>
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='detail-completedAt' className='flex items-center gap-1 text-xs font-medium'>
-                <CheckCircle2 className='size-3 text-muted-foreground' />
-                <span>Handover / Job Completion Date &amp; Time</span>
-              </Label>
-              <Input
-                id='detail-completedAt'
-                type='datetime-local'
-                value={completedAt}
-                onChange={(e) => setCompletedAt(e.target.value)}
-                className='h-8 font-mono text-xs'
-              />
-            </div>
-
-            <div className='flex flex-col justify-end'>
-              <div className='flex items-center gap-2 text-xs text-muted-foreground'>
-                {completedAt ? (
-                  <span className='flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400'>
-                    <Check className='size-3.5' /> Handed over: {formatReadableDateTime(completedAt)}
-                  </span>
-                ) : (
-                  <span className='italic'>Vehicle has not yet been marked as collected/handed over.</span>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {currentAssignedStaff?.email && (
+                  <span className='truncate text-xs text-muted-foreground'>{currentAssignedStaff.email}</span>
                 )}
               </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Workshop Management, Customer Address & Notes Form */}
-        <form
-          onSubmit={handleSaveWorkshopNotes}
-          className='flex flex-col gap-4 rounded-xl border border-border/80 bg-muted/15 p-4 sm:p-5'
-        >
-          <div className='flex items-center justify-between border-b border-border/50 pb-3'>
-            <div>
-              <h3 className='text-xs font-semibold tracking-wider text-foreground uppercase'>
-                Workshop Management &amp; Customer Records
-              </h3>
-              <p className='text-[11px] text-muted-foreground'>
-                Update customer address, pricing estimates, assigned technician, and internal shop notes.
-              </p>
-            </div>
-            {savedSuccess && (
-              <span className='inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400'>
-                <Check className='size-3.5' />
-                Saved
-              </span>
-            )}
-          </div>
+              <div className='flex flex-col gap-1.5'>
+                <Label htmlFor='detail-inspectionDate' className='text-xs'>
+                  <CalendarClock className='size-3.5 text-muted-foreground' />
+                  Physical inspection
+                </Label>
+                <Input
+                  id='detail-inspectionDate'
+                  type='datetime-local'
+                  value={inspectionDate}
+                  onChange={(e) => handleInspectionChange(e.target.value)}
+                  className='w-full'
+                />
+                <div className='flex items-center justify-between gap-2 text-xs text-muted-foreground'>
+                  <span>{inspectionDate ? formatReadableDateTime(inspectionDate) : 'Not scheduled'}</span>
+                  {inspectionDate && (
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      onClick={() => handleInspectionChange('')}
+                      className='h-6 px-2 text-xs hover:text-destructive'
+                    >
+                      Clear
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </section>
+          </aside>
 
-          {/* Customer Address Details in Form */}
-          <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='inbox-address' className='text-xs'>
-                Customer Street Address
-              </Label>
-              <Input
-                id='inbox-address'
-                placeholder='e.g. 14 Ballymount Road'
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                className='h-8 text-xs'
-              />
-            </div>
+          <form onSubmit={handleSaveWorkshopNotes} className='@container flex min-w-0 flex-col gap-4'>
+            <section className={CARD}>
+              <div className='flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3'>
+                <SectionTitle icon={Receipt} title='Payment & handover' hint='Cost, payment, invoice and collection.' />
 
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='inbox-city' className='text-xs'>
-                City / County
-              </Label>
-              <Input
-                id='inbox-city'
-                placeholder='Area or postcode'
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className='h-8 text-xs'
-              />
-            </div>
+                <div className='flex flex-wrap items-center gap-2'>
+                  {!isSettled && (
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
+                      onClick={handleMarkPaidInFull}
+                      disabled={updateQuote.isPending || !estimatedCost}
+                      className='h-8 gap-1.5 border-emerald-500/30 text-xs text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400'
+                    >
+                      <CheckCircle2 className='size-3' />
+                      <span>Mark Paid in Full</span>
+                    </Button>
+                  )}
+                  {status !== 'completed' && (
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
+                      onClick={handleMarkHandedOver}
+                      disabled={updateQuote.isPending}
+                      className='h-8 gap-1.5 border-blue-500/30 text-xs text-blue-600 hover:bg-blue-500/10 dark:text-blue-400'
+                    >
+                      <Check className='size-3' />
+                      <span>Mark Handed Over</span>
+                    </Button>
+                  )}
+                </div>
+              </div>
 
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='inbox-eircode' className='text-xs'>
-                Irish Eircode
-              </Label>
-              <Input
-                id='inbox-eircode'
-                placeholder='D12 X345'
-                value={eircode}
-                onChange={(e) => setEircode(e.target.value.toUpperCase())}
-                className='h-8 font-mono text-xs uppercase'
-              />
-            </div>
-          </div>
+              <dl className='grid grid-cols-1 divide-y divide-border/60 rounded-lg border border-border/70 bg-muted/20 @xs:grid-cols-3 @xs:divide-x @xs:divide-y-0'>
+                {[
+                  { label: 'Total cost', value: totalCostNum, tone: 'text-foreground' },
+                  { label: 'Paid', value: paidAmountNum, tone: 'text-emerald-600 dark:text-emerald-400' },
+                  {
+                    label: isSettled ? 'Balance · settled' : 'Balance due',
+                    value: balanceDue,
+                    tone: balanceDue > 0 ? 'text-red-600 dark:text-red-400' : 'text-foreground',
+                  },
+                ].map((total) => (
+                  <div key={total.label} className='min-w-0 p-3'>
+                    <dt className='text-xs text-muted-foreground'>{total.label}</dt>
+                    <dd className={cn('truncate text-base font-bold tabular-nums @lg:text-xl', total.tone)}>
+                      {euro(total.value)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
 
-          <div className='grid gap-4 sm:grid-cols-2'>
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='inbox-estimatedCost' className='text-xs'>
-                Estimated Repair Cost (€ EUR)
-              </Label>
-              <Input
-                id='inbox-estimatedCost'
-                type='number'
-                step='0.01'
-                min='0'
-                placeholder='e.g. 650.00'
-                value={estimatedCost}
-                onChange={(e) => setEstimatedCost(e.target.value)}
-                className='h-8 font-mono text-xs'
-              />
-            </div>
+              {/* Invoicing, Method & Settlement Fields */}
+              <div className='grid grid-cols-1 gap-3 @md:grid-cols-2 @2xl:grid-cols-3'>
+                <div className='flex flex-col gap-1.5'>
+                  <Label htmlFor='inbox-estimatedCost' className='text-xs'>
+                    Estimated cost
+                  </Label>
+                  <Affix icon={Euro}>
+                    <Input
+                      id='inbox-estimatedCost'
+                      type='number'
+                      step='0.01'
+                      min='0'
+                      placeholder='e.g. 650.00'
+                      value={estimatedCost}
+                      onChange={(e) => setEstimatedCost(e.target.value)}
+                      className='tabular-nums'
+                    />
+                  </Affix>
+                </div>
 
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='inbox-status' className='text-xs'>
-                Current Lead Status
-              </Label>
-              <Select
-                value={status}
-                onValueChange={(v) => {
-                  if (v) setStatus(v as QuoteStatus);
-                }}
-              >
-                <SelectTrigger id='inbox-status' className='h-8 text-xs'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PIPELINE_STATUSES.map((s) => (
-                    <SelectItem key={s} value={s} className='text-xs'>
-                      <QuoteStatusBadge status={s} />
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+                {/* Payment Status */}
+                <div className='flex flex-col gap-1.5'>
+                  <Label htmlFor='detail-paymentStatus' className='text-xs font-medium'>
+                    Payment status
+                  </Label>
+                  <Select
+                    value={paymentStatus}
+                    onValueChange={(val) => {
+                      if (val) setPaymentStatus(val as PaymentStatus);
+                    }}
+                  >
+                    <SelectTrigger id='detail-paymentStatus' className='w-full'>
+                      <SelectValue>{PAYMENT_STATUS_CONFIG[paymentStatus]?.label}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PAYMENT_STATUSES.map((ps) => (
+                        <SelectItem key={ps} value={ps} className='text-xs'>
+                          <span className='flex items-center gap-1.5'>
+                            <span className={cn('size-1.5 rounded-full', PAYMENT_STATUS_CONFIG[ps]?.dotClass)} />
+                            {PAYMENT_STATUS_CONFIG[ps]?.label ?? ps}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-            <div className='flex flex-col gap-1.5 sm:col-span-2'>
-              <Label htmlFor='inbox-adminNotes' className='text-xs'>
-                Internal Workshop Notes (Private)
-              </Label>
-              <Textarea
-                id='inbox-adminNotes'
-                rows={3}
-                placeholder='Add notes from customer call, parts quote, paint code, insurer reference...'
-                value={adminNotes}
-                onChange={(e) => setAdminNotes(e.target.value)}
-                className='resize-y text-xs leading-relaxed'
-              />
-            </div>
-          </div>
+                {/* Paid Amount Input */}
+                <div className='flex flex-col gap-1.5'>
+                  <Label htmlFor='detail-paidAmount' className='text-xs font-medium'>
+                    Paid amount
+                  </Label>
+                  <Affix icon={Euro}>
+                    <Input
+                      id='detail-paidAmount'
+                      type='number'
+                      step='0.01'
+                      min='0'
+                      placeholder='0.00'
+                      value={paidAmount}
+                      onChange={(e) => setPaidAmount(e.target.value)}
+                      className='tabular-nums'
+                    />
+                  </Affix>
+                </div>
 
-          <div className='flex items-center justify-between pt-1'>
-            {updateQuote.isError ? (
-              <span className='flex items-center gap-1 text-xs text-destructive'>
-                <AlertCircle className='size-3.5' />
-                {updateQuote.error.message}
-              </span>
-            ) : (
-              <span />
-            )}
+                {/* Payment Method */}
+                <div className='flex flex-col gap-1.5'>
+                  <Label htmlFor='detail-paymentMethod' className='text-xs font-medium'>
+                    Payment method
+                  </Label>
+                  <Select
+                    value={paymentMethod}
+                    onValueChange={(val) => {
+                      if (val) setPaymentMethod(val as PaymentMethod);
+                    }}
+                  >
+                    <SelectTrigger id='detail-paymentMethod' className='w-full'>
+                      <SelectValue>{PAYMENT_METHOD_LABELS[paymentMethod]}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PAYMENT_METHODS.map((pm) => {
+                        const Icon = PAYMENT_METHOD_ICONS[pm];
+                        return (
+                          <SelectItem key={pm} value={pm} className='text-xs'>
+                            <span className='flex items-center gap-1.5'>
+                              <Icon className='size-3 text-muted-foreground' />
+                              {PAYMENT_METHOD_LABELS[pm] ?? pm}
+                            </span>
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-            <Button
-              type='submit'
-              size='sm'
-              disabled={updateQuote.isPending}
-              className='h-8 gap-1.5 bg-red-600 text-xs text-white hover:bg-red-700'
+                {/* Invoice Number */}
+                <div className='flex flex-col gap-1.5'>
+                  <Label htmlFor='detail-invoiceNumber' className='text-xs font-medium'>
+                    Invoice number
+                  </Label>
+                  <Affix icon={Hash}>
+                    <Input
+                      id='detail-invoiceNumber'
+                      placeholder='e.g. INV-2026-001'
+                      value={invoiceNumber}
+                      onChange={(e) => setInvoiceNumber(e.target.value)}
+                      className='uppercase placeholder:normal-case'
+                    />
+                  </Affix>
+                </div>
+                <div className='flex flex-col gap-1.5'>
+                  <Label htmlFor='detail-completedAt' className='text-xs font-medium'>
+                    Handover date &amp; time
+                  </Label>
+                  <Input
+                    id='detail-completedAt'
+                    type='datetime-local'
+                    value={completedAt}
+                    onChange={(e) => setCompletedAt(e.target.value)}
+                    className='w-full'
+                  />
+                  <span className='text-xs text-muted-foreground'>
+                    {completedAt ? `Handed over: ${formatReadableDateTime(completedAt)}` : 'Not collected yet.'}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <section className={CARD}>
+              <div className='border-b border-border/60 pb-3'>
+                <SectionTitle icon={MapPin} title='Customer & notes' hint='Address and private workshop notes.' />
+              </div>
+
+              {/* Customer Address Details in Form */}
+              <div className='grid grid-cols-1 gap-3 @lg:grid-cols-2'>
+                <div className='flex flex-col gap-1.5 @lg:col-span-2'>
+                  <Label htmlFor='inbox-address' className='text-xs'>
+                    Street address
+                  </Label>
+                  <Affix icon={MapPin}>
+                    <Input
+                      id='inbox-address'
+                      placeholder='e.g. 14 Ballymount Road'
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      className='w-full'
+                    />
+                  </Affix>
+                </div>
+
+                <div className='flex flex-col gap-1.5'>
+                  <Label htmlFor='inbox-city' className='text-xs'>
+                    City / county
+                  </Label>
+                  <Affix icon={Building2}>
+                    <Input
+                      id='inbox-city'
+                      placeholder='Area or postcode'
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      className='w-full'
+                    />
+                  </Affix>
+                </div>
+
+                <div className='flex flex-col gap-1.5'>
+                  <Label htmlFor='inbox-eircode' className='text-xs'>
+                    Eircode
+                  </Label>
+                  <Affix icon={Hash}>
+                    <Input
+                      id='inbox-eircode'
+                      placeholder='D12 X345'
+                      value={eircode}
+                      onChange={(e) => setEircode(e.target.value.toUpperCase())}
+                      className='uppercase placeholder:normal-case'
+                    />
+                  </Affix>
+                </div>
+              </div>
+
+              <div className='grid gap-3'>
+                <div className='flex flex-col gap-1.5'>
+                  <Label htmlFor='inbox-adminNotes' className='text-xs'>
+                    Workshop notes (private)
+                  </Label>
+                  <Textarea
+                    id='inbox-adminNotes'
+                    rows={3}
+                    placeholder='Add notes from customer call, parts quote, paint code, insurer reference...'
+                    value={adminNotes}
+                    onChange={(e) => setAdminNotes(e.target.value)}
+                    className='min-h-24 resize-y leading-relaxed'
+                  />
+                </div>
+              </div>
+            </section>
+
+            <div
+              className={cn(
+                'flex items-center justify-between gap-3',
+                !standalone && 'sticky bottom-0 z-10 -mx-4 -mb-4 border-t border-border/70 bg-background px-4 py-3',
+              )}
             >
-              <Save className='size-3.5' />
-              <span>{updateQuote.isPending ? 'Saving…' : 'Save Changes'}</span>
-            </Button>
-          </div>
-        </form>
+              {updateQuote.isError ? (
+                <span className='flex items-center gap-1 text-xs text-destructive'>
+                  <AlertCircle className='size-3.5' />
+                  {updateQuote.error.message}
+                </span>
+              ) : (
+                <span role='status' className='text-xs font-medium text-emerald-600 dark:text-emerald-400'>
+                  {savedSuccess ? 'Saved' : ''}
+                </span>
+              )}
+
+              <Button
+                type='submit'
+                size='sm'
+                disabled={updateQuote.isPending}
+                className='h-9 gap-1.5 bg-red-600 px-4 text-sm text-white hover:bg-red-700'
+              >
+                <Save className='size-3.5' />
+                <span>{updateQuote.isPending ? 'Saving…' : 'Save Changes'}</span>
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
 
       {/* Lightbox Modal for Photo Preview */}
