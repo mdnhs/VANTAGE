@@ -33,7 +33,7 @@ const DEFAULT_REVIEWS: ReviewCard[] = [
     name: "Ciaran O'Connor",
     rating: 5,
     text: 'Someone ran into the driver door of my Mercedes E-Class in Dun Laoghaire. The team dealt directly with AXA, gave me a free replacement car within 2 hours and returned my car looking brand new. Flawless pearl match.',
-    meta: 'Dublin 4 · Mercedes E300de',
+    meta: 'Mercedes E300de',
     badge: 'Verified Claim',
   },
   {
@@ -81,7 +81,7 @@ export function StitchSocialProof({ testimonials, insurance = false }: StitchSoc
             <div className='flex items-center gap-2.5 rounded-full border border-[#353c47] bg-[#2e343e] py-1.5 pr-3 pl-2.5 sm:py-[7px] sm:pr-4 sm:pl-3.5'>
               <Image src={EYEBROW_DOT} alt='' unoptimized width={6} height={6} className='block size-1.5 shrink-0' />
               <span className='font-site-body text-[11px] leading-normal font-medium tracking-[0.06em] whitespace-nowrap text-[#c9ced6] uppercase sm:font-normal sm:tracking-[0.44px]'>
-                What Dublin Drivers Say
+                What Our Customers Say
               </span>
             </div>
             <SectionTitle className='max-w-[499px] font-site-heading text-[30px] leading-[1.08] font-extrabold tracking-[-0.3px] text-[#f1f3f6] uppercase sm:text-[48px] sm:leading-[54px] sm:tracking-[-0.96px]'>

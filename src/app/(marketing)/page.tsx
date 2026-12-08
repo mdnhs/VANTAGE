@@ -22,7 +22,7 @@ export async function generateMetadata() {
 }
 
 const QUOTE_SUBTEXT_NEUTRAL =
-  'No need to take time off work or drive in with damage. Upload three photos and our Dublin estimators will issue an itemised quote with estimated completion dates.';
+  'No need to take time off work or drive in with damage. Upload three photos and our estimators will issue an itemised quote with estimated completion dates.';
 
 export default async function Home() {
   const [

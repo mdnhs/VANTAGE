@@ -72,7 +72,7 @@ describe('pageMetadata default state', () => {
 
   it('home title and description', () => {
     const m = pageMetadata(input('home'));
-    expect(m.title).toEqual({ absolute: 'Vantage Autobody — Crash Repair & Car Restoration in Dublin' });
+    expect(m.title).toEqual({ absolute: 'Vantage Autobody — Crash Repair & Car Restoration' });
     expect(m.description).toBe(HOME_DESCRIPTION);
   });
 });

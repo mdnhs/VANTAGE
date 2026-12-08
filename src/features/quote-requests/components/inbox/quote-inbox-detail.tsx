@@ -902,7 +902,7 @@ export function QuoteInboxDetail({ quote, onCloseMobile, onDeleted }: QuoteInbox
               </Label>
               <Input
                 id='inbox-city'
-                placeholder='e.g. Dublin 12'
+                placeholder='Area or postcode'
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 className='h-8 text-xs'

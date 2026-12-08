@@ -61,7 +61,7 @@ describe('defaults equal today’s public copy', () => {
     expect(parseGlobal('contact', {})).toMatchObject({
       email: '',
       phone: { display: '+353 1 234 5678', e164: '+35312345678' },
-      address: { lines: ['Unit 4, Industrial Estate, Dublin Road, Ireland'] },
+      address: { lines: [] },
       hours: { summary: 'Mon–Fri: 8:00 – 18:00' },
     });
     const nav = parseGlobal('navigation', {});
@@ -96,7 +96,7 @@ describe('defaults equal today’s public copy', () => {
       videoEnabled: false,
     });
     expect(home.trustBadges).toEqual([
-      { title: '4.9★ Google Rated', subtitle: '180+ Dublin Reviews' },
+      { title: '4.9★ Google Rated', subtitle: '180+ Reviews' },
       { title: 'Direct Insurer Billing', subtitle: 'AXA, Allianz, Zurich' },
       { title: 'Lifetime Paint Warranty', subtitle: 'Standox & PPG Systems' },
       { title: 'Courtesy Replacement', subtitle: 'Cars Available On-Site' },

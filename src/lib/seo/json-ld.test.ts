@@ -47,10 +47,7 @@ describe('businessNode', () => {
     expect(n.telephone).toBe('+35312345678');
     expect(n.sameAs).toBeUndefined();
     expect(n.logo).toBeUndefined();
-    expect(n.address).toMatchObject({
-      '@type': 'PostalAddress',
-      streetAddress: 'Unit 4, Industrial Estate, Dublin Road, Ireland',
-    });
+    expect(n.address).toBeUndefined();
     expect(n.openingHoursSpecification).toEqual([
       {
         '@type': 'OpeningHoursSpecification',

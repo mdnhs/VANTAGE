@@ -726,7 +726,7 @@ export function QuoteDetailView({ quote: initialQuote }: QuoteDetailViewProps) {
               </Label>
               <Input
                 id='edit-city'
-                placeholder='Dublin 12'
+                placeholder='Area or postcode'
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 className='h-8 text-xs'

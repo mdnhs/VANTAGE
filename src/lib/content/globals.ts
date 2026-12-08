@@ -96,7 +96,7 @@ export const ContactGlobal = z.object({
   whatsapp: s(50),
   address: z
     .object({
-      lines: z.array(s(500)).max(4).default(['Unit 4, Industrial Estate, Dublin Road, Ireland']),
+      lines: z.array(s(500)).max(4).default([]),
       city: s(60),
       eircode: s(10),
       country: s(60),
@@ -248,7 +248,7 @@ export const QuoteFormGlobal = z.object({
     .default([
       { title: 'No-obligation & 100% free', body: 'Clear breakdown of parts, labour and paint costs.' },
       { title: 'Direct insurance support', body: 'We work directly with your insurer so you are not out of pocket.' },
-      { title: 'Replacement car provision', body: 'Keep moving while your vehicle is in our Dublin workshop.' },
+      { title: 'Replacement car provision', body: 'Keep moving while your vehicle is in our workshop.' },
     ]),
   privacyNote: s(240, 'Privacy guarantee: your number and photos are used only for your quote.'),
   success: z
@@ -257,7 +257,7 @@ export const QuoteFormGlobal = z.object({
       // {phone} is replaced.
       body: s(
         400,
-        'Thank you! Our Dublin master technicians have your photos. We will message you on WhatsApp at {phone} within 48 minutes with your estimate.',
+        'Thank you! Our master technicians have your photos. We will message you on WhatsApp at {phone} within 48 minutes with your estimate.',
       ),
     })
     .prefault({}),
@@ -311,7 +311,7 @@ export const ContactFormGlobal = z.object({
       // {name} is replaced.
       body: s(
         300,
-        'Thank you, {name}! We have received your message. Our Dublin specialists will review your enquiry and get back to you within 24 hours.',
+        'Thank you, {name}! We have received your message. Our specialists will review your enquiry and get back to you within 24 hours.',
       ),
     })
     .prefault({}),
@@ -337,7 +337,7 @@ export const MicrocopyGlobal = z.object({
     .prefault({}),
   visitUs: z
     .object({
-      intro: s(160, 'Opening hours and directions to our Dublin workshop.'),
+      intro: s(160, 'Opening hours and directions to our workshop.'),
       // The opening-hours card beside the map.
       hoursTitle: s(40, 'Opening hours'),
       openNow: s(20, 'Open now'),
@@ -356,7 +356,7 @@ export const MicrocopyGlobal = z.object({
       accent: s(60, 'flawless standard?'),
       body: s(
         300,
-        'Speak directly with our Dublin master technicians, or submit your damage photos online for an immediate digital estimate.',
+        'Speak directly with our master technicians, or submit your damage photos online for an immediate digital estimate.',
       ),
       whatsappButton: s(40, 'WhatsApp photos'),
     })
@@ -464,7 +464,7 @@ export const HomePageGlobal = z.object({
       accent: s(100, 'To Its Best.'),
       subtext: s(
         2000,
-        'Manufacturer-standard accident repair, computerized laser chassis realignment, certified spray painting, and bespoke automotive restoration in Dublin. Your vehicle, our obsession.',
+        'Manufacturer-standard accident repair, computerized laser chassis realignment, certified spray painting, and bespoke automotive restoration. Your vehicle, our obsession.',
       ),
       video: video(),
       fallbackImage: image(),
@@ -476,7 +476,7 @@ export const HomePageGlobal = z.object({
     .min(4)
     .max(4)
     .default([
-      { title: '4.9★ Google Rated', subtitle: '180+ Dublin Reviews' },
+      { title: '4.9★ Google Rated', subtitle: '180+ Reviews' },
       { title: 'Direct Insurer Billing', subtitle: 'AXA, Allianz, Zurich' },
       { title: 'Lifetime Paint Warranty', subtitle: 'Standox & PPG Systems' },
       { title: 'Courtesy Replacement', subtitle: 'Cars Available On-Site' },
@@ -494,7 +494,7 @@ export const HomePageGlobal = z.object({
     line1: "Show us the damage. We'll",
     accent: 'provide the cost.',
     subtext:
-      'No need to take time off work or drive in with damage. Upload three photos and our Dublin estimators will issue an itemised, insurer-compatible quote with estimated completion dates.',
+      'No need to take time off work or drive in with damage. Upload three photos and our estimators will issue an itemised, insurer-compatible quote with estimated completion dates.',
   }),
 });
 

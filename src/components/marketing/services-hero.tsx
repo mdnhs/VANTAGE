@@ -29,7 +29,7 @@ export function ServicesHero({
       lines={[headlineLine1, headlineAccent]}
       subtext={subtext}
       imageSrc={fallbackImage ? sizedSrc(fallbackImage, 'w_1920') : '/assets/marketing/services-hero.jpg'}
-      imageAlt={fallbackImage?.alt || 'Car body repair workshop in Dublin'}
+      imageAlt={fallbackImage?.alt || 'Car body repair workshop'}
       video={videoEnabled ? video : null}
     >
       <QuoteButton />

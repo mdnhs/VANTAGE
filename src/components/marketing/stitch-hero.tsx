@@ -56,7 +56,7 @@ export function StitchHero({
   headlineLine1 = 'We Restore',
   headlineLine2 = 'Your Car',
   headlineAccent = 'To Its Best.',
-  subtext = 'Manufacturer-standard accident repair, computerized laser chassis realignment, certified spray painting, and bespoke automotive restoration in Dublin. Your vehicle, our obsession.',
+  subtext = 'Manufacturer-standard accident repair, computerized laser chassis realignment, certified spray painting, and bespoke automotive restoration. Your vehicle, our obsession.',
   trustItems = [],
 }: StitchHeroProps) {
   const trustRow = TRUST_ICONS.map((icon, index) => ({
@@ -88,7 +88,7 @@ export function StitchHero({
           ) : (
             <Image
               src={fallbackImageSrc}
-              alt='Precision car body repair workshop in Dublin'
+              alt='Precision car body repair workshop'
               fill
               priority
               sizes='100vw'

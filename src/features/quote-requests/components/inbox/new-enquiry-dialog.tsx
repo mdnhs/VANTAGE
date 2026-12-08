@@ -297,7 +297,7 @@ export function NewEnquiryDialog({ onCreated, trigger, defaultStatus = 'new' }: 
                 </Label>
                 <Input
                   id='lead-city'
-                  placeholder='e.g. Dublin 12'
+                  placeholder='Area or postcode'
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                 />

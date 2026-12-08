@@ -98,7 +98,7 @@ describe('SeoAside', () => {
     siteGlobalDenied = true;
     renderAside({});
     expect(
-      (await screen.findAllByText('Car Body Repair Services in Dublin | Vantage Autobody')).length,
+      (await screen.findAllByText('Car Body Repair Services | Vantage Autobody')).length,
     ).toBeGreaterThan(0);
   });
 
@@ -113,7 +113,7 @@ describe('SeoAside', () => {
   it('still renders from the page label when the defaults cannot be read', async () => {
     globalsDenied = true;
     renderAside({});
-    expect((await screen.findAllByText('Car Body Repair Services in Dublin')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Car Body Repair Services')).length).toBeGreaterThan(0);
     expect(screen.getByText('In search results')).toBeTruthy();
   });
 });

@@ -27,7 +27,7 @@ export function HeroSection({
         ) : (
           <Image
             src={fallbackImageSrc}
-            alt='Restored sports car in our Dublin body repair workshop'
+            alt='Restored sports car in our body repair workshop'
             fill
             priority
             className='object-cover'

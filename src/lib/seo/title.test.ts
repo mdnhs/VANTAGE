@@ -7,13 +7,13 @@ const d = { titleTemplate: '', siteName: 'Vantage Autobody' };
 describe('documentTitle', () => {
   it('uses the site template by default', () => {
     expect(documentTitle({ id: 'services', seoTitle: '' }, d)).toBe(
-      'Car Body Repair Services in Dublin | Vantage Autobody',
+      'Car Body Repair Services | Vantage Autobody',
     );
   });
 
   it('applies a custom template', () => {
     expect(documentTitle({ id: 'services', seoTitle: null }, { ...d, titleTemplate: '%s — VA' })).toBe(
-      'Car Body Repair Services in Dublin — VA',
+      'Car Body Repair Services — VA',
     );
   });
 
@@ -23,7 +23,7 @@ describe('documentTitle', () => {
 
   it('gives home its own full title', () => {
     expect(documentTitle({ id: 'home', seoTitle: '' }, d)).toBe(
-      'Vantage Autobody — Crash Repair & Car Restoration in Dublin',
+      'Vantage Autobody — Crash Repair & Car Restoration',
     );
   });
 

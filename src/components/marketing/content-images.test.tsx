@@ -221,15 +221,15 @@ describe('hero heading text', () => {
 
   it('keeps a space between the lines of a page hero title', () => {
     const html = renderToStaticMarkup(
-      <ServicesHero eyebrow='e' headlineLine1='Car Body Repair' headlineAccent='& Respray in Dublin' subtext='s' />,
+      <ServicesHero eyebrow='e' headlineLine1='Car Body Repair' headlineAccent='& Respray' subtext='s' />,
     );
-    expect(text(html)).toBe('Car Body Repair & Respray in Dublin');
+    expect(text(html)).toBe('Car Body Repair & Respray');
   });
 
   it('keeps a space between the lines of the homepage title', () => {
     const html = renderToStaticMarkup(
-      <StitchHero headlineLine1='Car Body Repair' headlineLine2='& Respray' headlineAccent='In Dublin' />,
+      <StitchHero headlineLine1='Car Body Repair' headlineLine2='& Respray' headlineAccent='' />,
     );
-    expect(text(html)).toBe('Car Body Repair & Respray In Dublin');
+    expect(text(html)).toBe('Car Body Repair & Respray ');
   });
 });

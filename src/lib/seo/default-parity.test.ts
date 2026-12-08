@@ -13,39 +13,39 @@ import { robotsFor, siteEnvFrom } from './robots';
 const SITE = 'Vantage Autobody';
 const TODAY: Record<PublicPageId, { title: string; description: string; canonical: string }> = {
   home: {
-    title: `${SITE} — Crash Repair & Car Restoration in Dublin`,
+    title: `${SITE} — Crash Repair & Car Restoration`,
     description:
-      'Crash repair, chassis reconstruction, laser alignment and vehicle restoration in Dublin, by OEM-certified technicians. Free, no-obligation quotes.',
+      'Crash repair, chassis reconstruction, laser alignment and vehicle restoration, by OEM-certified technicians. Free, no-obligation quotes.',
     canonical: '/',
   },
   services: {
-    title: `Car Body Repair Services in Dublin | ${SITE}`,
+    title: `Car Body Repair Services | ${SITE}`,
     description:
-      'Collision repair, resprays, laser chassis alignment and restoration in Dublin, using OEM-approved methods. Get a free, no-obligation quote.',
+      'Collision repair, resprays, laser chassis alignment and restoration, using OEM-approved methods. Get a free, no-obligation quote.',
     canonical: '/services',
   },
   'our-work': {
     title: `Crash Repair Before & After Gallery | ${SITE}`,
     description:
-      'Before and after photos of our crash repairs, resprays and restorations in Dublin: factory panel gaps and colour matches you cannot tell apart.',
+      'Before and after photos of our crash repairs, resprays and restorations: factory panel gaps and colour matches you cannot tell apart.',
     canonical: '/our-work',
   },
   gallery: {
     title: `Body Shop Photo & Video Gallery | ${SITE}`,
     description:
-      'Photos and videos from our Dublin body shop: cars in the workshop, repairs in progress and finished paintwork, straight from our technicians.',
+      'Photos and videos from our body shop: cars in the workshop, repairs in progress and finished paintwork, straight from our technicians.',
     canonical: '/gallery',
   },
   insurance: {
-    title: `Insurance Claim Car Repairs in Dublin | ${SITE}`,
+    title: `Insurance Claim Car Repairs | ${SITE}`,
     description:
-      'Accident repairs coordinated with your insurer: we deal with the assessors and the paperwork, and repair your car to factory standard in Dublin.',
+      'Accident repairs coordinated with your insurer: we deal with the assessors and the paperwork, and repair your car to factory standard.',
     canonical: '/insurance',
   },
   about: {
-    title: `About Our Dublin Body Shop | ${SITE}`,
+    title: `About Our Body Shop | ${SITE}`,
     description:
-      'Founded in 1998, our Dublin body shop treats collision repair as a precision craft, with OEM-certified technicians and factory-standard repairs.',
+      'Founded in 1998, our body shop treats collision repair as a precision craft, with OEM-certified technicians and factory-standard repairs.',
     canonical: '/about',
   },
   process: {
@@ -55,15 +55,15 @@ const TODAY: Record<PublicPageId, { title: string; description: string; canonica
     canonical: '/process',
   },
   contact: {
-    title: `Contact Our Dublin Body Shop | ${SITE}`,
+    title: `Contact Our Body Shop | ${SITE}`,
     description:
-      'Call, message or visit our Dublin body shop. Book an inspection for a precise repair estimate, or ask our technicians a question.',
+      'Call, message or visit our body shop. Book an inspection for a precise repair estimate, or ask our technicians a question.',
     canonical: '/contact',
   },
   'get-a-quote': {
     title: `Get a Free Car Repair Quote | ${SITE}`,
     description:
-      'Send your vehicle details and photos for an accurate, no-obligation car body repair quote from our Dublin technicians.',
+      'Send your vehicle details and photos for an accurate, no-obligation car body repair quote from our technicians.',
     canonical: '/get-a-quote',
   },
 };

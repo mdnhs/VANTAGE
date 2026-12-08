@@ -3,7 +3,7 @@
 // Default titles and descriptions are keyword- and location-led and brand-neutral (default-parity.test.ts pins them).
 
 export const HOME_DESCRIPTION =
-  'Crash repair, chassis reconstruction, laser alignment and vehicle restoration in Dublin, by OEM-certified technicians. Free, no-obligation quotes.';
+  'Crash repair, chassis reconstruction, laser alignment and vehicle restoration, by OEM-certified technicians. Free, no-obligation quotes.';
 
 export const PUBLIC_PAGE_IDS = [
   'home',
@@ -60,7 +60,7 @@ export const PUBLIC_PAGES: Record<PublicPageId, PublicPage> = {
     id: 'home',
     path: '/',
     label: 'Home page',
-    title: 'Crash Repair & Car Restoration in Dublin',
+    title: 'Crash Repair & Car Restoration',
     crumb: 'Home',
     description: HOME_DESCRIPTION,
     editorHref: '/dashboard/website/home-page',
@@ -73,10 +73,10 @@ export const PUBLIC_PAGES: Record<PublicPageId, PublicPage> = {
     id: 'services',
     path: '/services',
     label: 'Services page',
-    title: 'Car Body Repair Services in Dublin',
+    title: 'Car Body Repair Services',
     crumb: 'Services',
     description:
-      'Collision repair, resprays, laser chassis alignment and restoration in Dublin, using OEM-approved methods. Get a free, no-obligation quote.',
+      'Collision repair, resprays, laser chassis alignment and restoration, using OEM-approved methods. Get a free, no-obligation quote.',
     editorHref: '/dashboard/website/services',
     editorTab: true,
     pageKey: 'page.services',
@@ -90,7 +90,7 @@ export const PUBLIC_PAGES: Record<PublicPageId, PublicPage> = {
     title: 'Crash Repair Before & After Gallery',
     crumb: 'Our Work',
     description:
-      'Before and after photos of our crash repairs, resprays and restorations in Dublin: factory panel gaps and colour matches you cannot tell apart.',
+      'Before and after photos of our crash repairs, resprays and restorations: factory panel gaps and colour matches you cannot tell apart.',
     editorHref: '/dashboard/website/projects',
     editorTab: true,
     pageKey: 'page.our-work',
@@ -104,7 +104,7 @@ export const PUBLIC_PAGES: Record<PublicPageId, PublicPage> = {
     title: 'Body Shop Photo & Video Gallery',
     crumb: 'Gallery',
     description:
-      'Photos and videos from our Dublin body shop: cars in the workshop, repairs in progress and finished paintwork, straight from our technicians.',
+      'Photos and videos from our body shop: cars in the workshop, repairs in progress and finished paintwork, straight from our technicians.',
     editorHref: '/dashboard/seo/pages/gallery',
     editorTab: false,
     pageKey: null,
@@ -115,10 +115,10 @@ export const PUBLIC_PAGES: Record<PublicPageId, PublicPage> = {
     id: 'insurance',
     path: '/insurance',
     label: 'Insurance page',
-    title: 'Insurance Claim Car Repairs in Dublin',
+    title: 'Insurance Claim Car Repairs',
     crumb: 'Insurance',
     description:
-      'Accident repairs coordinated with your insurer: we deal with the assessors and the paperwork, and repair your car to factory standard in Dublin.',
+      'Accident repairs coordinated with your insurer: we deal with the assessors and the paperwork, and repair your car to factory standard.',
     editorHref: '/dashboard/website/insurance',
     editorTab: true,
     pageKey: 'page.insurance',
@@ -129,10 +129,10 @@ export const PUBLIC_PAGES: Record<PublicPageId, PublicPage> = {
     id: 'about',
     path: '/about',
     label: 'About page',
-    title: 'About Our Dublin Body Shop',
+    title: 'About Our Body Shop',
     crumb: 'About',
     description:
-      'Founded in 1998, our Dublin body shop treats collision repair as a precision craft, with OEM-certified technicians and factory-standard repairs.',
+      'Founded in 1998, our body shop treats collision repair as a precision craft, with OEM-certified technicians and factory-standard repairs.',
     editorHref: '/dashboard/website/about',
     editorTab: true,
     pageKey: 'page.about',
@@ -157,10 +157,10 @@ export const PUBLIC_PAGES: Record<PublicPageId, PublicPage> = {
     id: 'contact',
     path: '/contact',
     label: 'Contact page',
-    title: 'Contact Our Dublin Body Shop',
+    title: 'Contact Our Body Shop',
     crumb: 'Contact',
     description:
-      'Call, message or visit our Dublin body shop. Book an inspection for a precise repair estimate, or ask our technicians a question.',
+      'Call, message or visit our body shop. Book an inspection for a precise repair estimate, or ask our technicians a question.',
     editorHref: '/dashboard/website/contact-page',
     editorTab: true,
     pageKey: 'page.contact',
@@ -174,7 +174,7 @@ export const PUBLIC_PAGES: Record<PublicPageId, PublicPage> = {
     title: 'Get a Free Car Repair Quote',
     crumb: 'Get a Quote',
     description:
-      'Send your vehicle details and photos for an accurate, no-obligation car body repair quote from our Dublin technicians.',
+      'Send your vehicle details and photos for an accurate, no-obligation car body repair quote from our technicians.',
     editorHref: '/dashboard/seo/pages/get-a-quote',
     editorTab: false,
     pageKey: 'page.get-a-quote',

@@ -30,7 +30,7 @@ export function AboutHero({
       eyebrow={eyebrow}
       lines={[`${line1} ${accent1}.`, `${line2} ${accent2}.`]}
       imageSrc={image ? sizedSrc(image, 'w_1920') : ABOUT_FALLBACK_IMAGES.hero}
-      imageAlt='Car body repair workshop in Dublin'
+      imageAlt='Car body repair workshop'
       video={videoEnabled ? video : null}
     />
   );

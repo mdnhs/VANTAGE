@@ -371,7 +371,7 @@ export const GLOBAL_FIELD_UI: Partial<Record<EditableGlobalKey, FieldOverrides>>
     'business.sameAs': { label: 'Other profiles', description: 'Instagram, TikTok, Google profile and similar pages.' },
     'business.areaServed': {
       label: 'Areas served',
-      description: 'Towns or counties you repair cars for, for example Dublin. Helps local search.',
+      description: 'Towns or counties you repair cars for, for example your town or county. Helps local search.',
     },
     'business.latitude': {
       label: 'Latitude',

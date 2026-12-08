@@ -40,7 +40,7 @@ export function StandardsSection({ eyebrow, title, image, items, insurance = fal
         <div className='relative h-[230px] w-full overflow-hidden rounded-[18px] border border-[#353c47] bg-black max-sm:order-2 sm:h-[380px] sm:rounded-[20px] lg:order-2 lg:h-[520px]'>
           <Image
             src={image ? sizedSrc(image, 'w_1200') : ABOUT_FALLBACK_IMAGES.standards}
-            alt='Car body repair facility in Dublin'
+            alt='Car body repair facility'
             fill
             sizes='(min-width: 1024px) 560px, 100vw'
             className='object-cover'
